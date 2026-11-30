@@ -9,6 +9,10 @@ permalink: /projects/
 
 # Some Things I've Built
 
+- **NoLoop - Instagram without getting sucked in**  
+  NoLoop puts a stopping point in the feeds and Reels that keep you scrolling.
+  [getnoloop.com](https://getnoloop.com/)
+
 - **After Death Instructions – Template**  
   Google Doc template for organizing personal instructions for loved ones.  
   [docs.google.com](https://docs.google.com/document/d/1OrhYPW4b8iNkg-TMNJNc8DtmHnjAISzW5mThY9s2zMg/edit)
