@@ -9,6 +9,10 @@ permalink: /projects/
 
 # Some Things I've Built
 
+- **Care Wishes – End-of-life planning**<br>
+  Create and sign a personal care guide for your healthcare representative. Your draft stays in your browser.<br>
+  [Open Care Wishes]({{ '/care-wishes/' | relative_url }})
+
 - **NoLoop - Instagram without getting sucked in**  
   NoLoop puts a stopping point in the feeds and Reels that keep you scrolling.
   [getnoloop.com](https://getnoloop.com/)

@@ -1,0 +1,4786 @@
+# ============================================================
+# CARE WISHES QUESTIONNAIRE
+# Version 2.0
+# Conditional decision-based advance care planning
+# ============================================================
+
+schemaVersion: "2.0.0"
+id: care-wishes
+title: My Care Wishes and Decision Guide
+language: en-GB
+
+purpose: >-
+  Help my healthcare representative understand what matters to me,
+  make decisions on my behalf within their lawful authority,
+  and respond to circumstances that I did not anticipate.
+
+legalNotice: >-
+  This guide records my wishes and decision-making preferences.
+  It does not independently appoint a healthcare representative,
+  grant financial authority, constitute a medical order,
+  or establish the legal validity of a treatment refusal.
+  Applicable law, valid appointments, advance directives and
+  medical orders must be considered separately.
+
+# ============================================================
+# QUESTIONNAIRE BEHAVIOUR
+# ============================================================
+
+questionnaire:
+  maximumQuestionScreens: 35
+  targetCompletionMinutes: 45
+
+  allowSaveAndResume: true
+  allowDraftExport: true
+  allowIncompleteFinalisation: false
+
+  saveAnswersByStableId: true
+  saveDisplayedAnswerText: true
+  saveSchemaVersion: true
+  saveConfirmationHistory: true
+
+  showConditionalFieldsOnlyWhenApplicable: true
+
+  preselectClinicalAnswers: false
+  preselectFinancialAnswers: false
+  preselectDelegationAnswers: false
+
+  unansweredMeans: unspecified
+
+  unresolvedAnswer:
+    id: unresolved
+    label: I am not sure yet
+    permitsDraftSave: true
+    satisfiesRequiredPolicy: false
+
+  delegationAnswer:
+    id: delegate
+    label: Leave this decision to the authorised decision-maker
+    requiresIdentifiedAuthority: true
+    requiresDefinedScope: true
+    inheritsDecisionHierarchy: true
+    inheritsApplicableLimits: true
+    overridesBindingInstructions: false
+
+  answerModes:
+    - factual
+    - preference
+    - priority
+    - trade-off
+    - conditional-policy
+    - delegation
+
+  completionStates:
+    draft:
+      label: Incomplete planning document
+      permittedForClinicalReference: true
+      representsCompletedPreferences: false
+
+    needs-review:
+      label: Requires clarification or professional review
+      permittedForClinicalReference: true
+      representsCompletedPreferences: false
+
+    confirmed:
+      label: Confirmed care preferences
+      requiresAllCorePolicies: true
+      requiresNoBlockingConflicts: true
+      representsLegalAppointment: false
+
+# ============================================================
+# SHARED DEFINITIONS
+# ============================================================
+
+definitions:
+
+  instructionStrength:
+    - id: ordinary
+      label: Ordinary preference
+      description: >-
+        Follow this preference when practical, subject to
+        the applicable goals and discretion policy.
+
+    - id: strong
+      label: Strong instruction
+      description: >-
+        Follow this instruction unless an explicitly permitted
+        exception applies or it cannot lawfully or practically
+        be followed.
+
+    - id: formal-reference
+      label: Instruction in a separate formal document
+      description: >-
+        Refer to the identified document. Its applicability
+        and legal effect require verification.
+
+  authorityRoles:
+    - id: patient
+      label: Me, while I can make the relevant decision
+
+    - id: healthcare-representative
+      label: Authorised healthcare representative
+
+    - id: backup-representative
+      label: Authorised backup healthcare representative
+
+    - id: lawful-default-decision-maker
+      label: Decision-maker identified under applicable law
+
+    - id: treating-clinician
+      label: Treating clinician
+
+    - id: financial-representative
+      label: Authorised financial representative
+
+    - id: personal-arrangements-contact
+      label: Designated personal arrangements contact
+
+    - id: after-death-authority
+      label: Separately authorised person for arrangements after death
+
+    - id: caregiver
+      label: Family or professional caregiver
+
+  authorityFunctions:
+    decide:
+      label: Make the decision
+      description: >-
+        Select or consent to an available option within
+        the person's lawful authority.
+
+    advise:
+      label: Give advice
+      description: >-
+        Provide information or recommendations.
+        This does not confer decision authority.
+
+    inform:
+      label: Receive information
+      description: >-
+        Receive information within applicable privacy
+        and information-sharing permissions.
+
+    implement:
+      label: Carry out the decision
+      description: >-
+        Arrange or provide the agreed services within
+        the person's competence and authority.
+
+    authoriseExpenditure:
+      label: Approve expenditure
+      description: >-
+        Commit permitted financial resources within
+        applicable financial authority.
+
+  healthStates:
+    - id: reversible
+      label: Temporary illness or injury
+      description: >-
+        Treatment is expected to return me to a life
+        that meets my acceptable outcome criteria.
+
+    - id: uncertain-recovery
+      label: Serious illness with uncertain recovery
+      description: >-
+        Recovery to an acceptable outcome remains possible,
+        but its likelihood or extent is uncertain.
+
+    - id: acceptable-lasting-decline
+      label: Lasting decline with acceptable daily life
+      description: >-
+        Some abilities are permanently reduced,
+        but my acceptable outcome criteria are still met.
+
+    - id: unacceptable-lasting-decline
+      label: Lasting decline below my acceptable outcome criteria
+      description: >-
+        My condition does not meet the acceptable outcome
+        criteria that I have explicitly defined.
+
+    - id: dying
+      label: Approaching death
+      description: >-
+        The care team assesses that the dying process
+        is likely to be underway and recovery is very unlikely.
+
+  healthStateAssessment:
+    assessedBy: treating-clinician
+    considerReversibleCauses: true
+    considerAssistiveTechnology: true
+    considerCurrentExperienceAndPreferences: true
+    reassessWhenConditionChanges: true
+
+    rules:
+      - Do not infer permanent decline from age or diagnosis alone.
+      - Do not infer lack of awareness from inability to speak or move.
+      - Do not infer that a disability makes life unacceptable.
+      - Assess the likely outcome of the proposed treatment.
+      - Distinguish temporary loss from lasting loss.
+      - Record uncertainty instead of assigning an unsupported prognosis.
+
+    classificationOrder:
+      - dying
+      - unacceptable-lasting-decline
+      - acceptable-lasting-decline
+      - uncertain-recovery
+      - reversible
+
+    uncertainClassification: >-
+      Ask the treating clinician to explain the possible states.
+      Compare the applicable policies before deciding.
+      Do not select the most restrictive policy automatically.
+
+  careGoals:
+    - id: recovery
+      label: Recover valued abilities
+
+    - id: preserve-abilities
+      label: Preserve remaining abilities
+
+    - id: comfort
+      label: Reduce pain and distress
+
+    - id: life-extension
+      label: Extend my life
+
+    - id: alertness
+      label: Preserve awareness and communication
+
+    - id: independence
+      label: Preserve independence and control
+
+    - id: familiar-place
+      label: Remain in familiar surroundings
+
+    - id: relationships
+      label: Spend meaningful time with people close to me
+
+    - id: family-welfare
+      label: Protect the welfare of my family and dependants
+
+    - id: spiritual-requirements
+      label: Honour my spiritual or cultural requirements
+
+  benefitTypes:
+    - id: acceptable-recovery
+      label: Recovery to a life I consider acceptable
+
+    - id: preserve-current-abilities
+      label: Preserve my existing valued abilities
+
+    - id: lasting-symptom-relief
+      label: Substantial symptom relief
+
+    - id: meaningful-life-extension
+      label: Additional life that meets my stated requirements
+
+    - id: specific-event
+      label: Time for a particular person or important event
+
+    - id: life-extension-alone
+      label: Additional life without recovery of valued abilities
+
+  probabilityThresholds:
+    description: >-
+      These percentages express personal decision thresholds,
+      not clinical predictions. The care team may only be able
+      to provide a broad estimate.
+
+    options:
+      - id: any-plausible-chance
+        label: Any medically plausible chance
+
+      - id: at-least-10
+        label: Approximately 1 chance in 10 or better
+        minimumProbability: 0.10
+
+      - id: at-least-25
+        label: Approximately 1 chance in 4 or better
+        minimumProbability: 0.25
+
+      - id: at-least-50
+        label: Approximately 1 chance in 2 or better
+        minimumProbability: 0.50
+
+      - id: at-least-75
+        label: Approximately 3 chances in 4 or better
+        minimumProbability: 0.75
+
+      - id: not-worthwhile
+        label: Not worthwhile for this level of burden
+
+      - id: delegate
+        label: Let my representative assess the likelihood
+
+  durationOptions:
+    - id: zero
+      label: Not acceptable
+      days: 0
+
+    - id: three-days
+      label: Up to 3 days
+      days: 3
+
+    - id: one-week
+      label: Up to 1 week
+      days: 7
+
+    - id: two-weeks
+      label: Up to 2 weeks
+      days: 14
+
+    - id: one-month
+      label: Up to 30 days
+      days: 30
+
+    - id: three-months
+      label: Up to 90 days
+      days: 90
+
+    - id: six-months
+      label: Up to 180 days
+      days: 180
+
+    - id: ongoing-review
+      label: No fixed maximum, provided the benefit continues
+
+    - id: custom
+      label: Specify another duration
+
+    - id: delegate
+      label: Let my representative determine the duration
+
+  distressLevels:
+    - id: mild
+      label: Mild
+      description: >-
+        Noticeable discomfort that does not substantially
+        interfere with ordinary activities or rest.
+
+    - id: moderate
+      label: Moderate
+      description: >-
+        Discomfort that substantially interferes with
+        activity, interaction or rest.
+
+    - id: severe
+      label: Severe
+      description: >-
+        Distress that is difficult to tolerate,
+        including severe pain or breathlessness.
+
+  reviewIntervals:
+    - daily
+    - every-3-days
+    - weekly
+    - monthly
+    - clinician-defined
+    - custom
+
+  costDimensions:
+    - financial
+    - physical-distress
+    - reduced-alertness
+    - treatment-time
+    - separation-from-loved-ones
+    - loss-of-independence
+    - caregiver-burden
+    - missed-important-experiences
+    - risk-of-lasting-harm
+
+# ============================================================
+# REQUIRED DECISION FRAMEWORK
+#
+# Display this framework before final confirmation.
+# The patient must explicitly confirm it.
+# It is not a grant of legal authority.
+# ============================================================
+
+decisionFramework:
+
+  activation:
+    - Support me to make my own decisions wherever possible.
+    - Assess my ability to make the particular decision.
+    - Do not transfer authority solely because I have a diagnosis.
+    - Involve me even when another person must make the decision.
+    - Verify who has lawful authority for the decision.
+
+  precedence:
+
+    - level: 1
+      id: current-capable-decision
+      label: My current decision
+      rule: >-
+        Follow my current informed decision when I have
+        the capacity and legal authority to make it.
+
+    - level: 2
+      id: binding-requirements
+      label: Applicable legal and formal requirements
+      rule: >-
+        Identify applicable valid directives, medical orders,
+        consent requirements and legal restrictions.
+        Refer conflicts or uncertainty for professional review.
+
+    - level: 3
+      id: feasible-options
+      label: Available and medically appropriate options
+      rule: >-
+        Consider options that are lawful, medically appropriate
+        and practically available.
+
+    - level: 4
+      id: protected-limits
+      label: Explicit protected limits
+      rule: >-
+        Apply confirmed strong instructions and applicable
+        financial, caregiver and treatment limits.
+        Do not override them unless a confirmed exception
+        specifically permits it or applicable law requires it.
+
+    - level: 5
+      id: confirmed-exceptions
+      label: Applicable decision-specific exceptions
+      rule: >-
+        Apply a confirmed exception only within its defined
+        circumstances and scope.
+
+    - level: 6
+      id: specific-policy
+      label: Applicable decision-specific policy
+      rule: >-
+        Apply the confirmed policy for the particular treatment,
+        care location, symptom or other decision.
+
+    - level: 7
+      id: state-goals
+      label: Goals for my current health state
+      rule: >-
+        Use my ordered goals for the relevant health state
+        to compare options not resolved by specific policies.
+
+    - level: 8
+      id: general-priorities
+      label: General decision priorities
+      rule: >-
+        Use my general ordered priorities when the health-state
+        policy does not resolve the decision.
+
+    - level: 9
+      id: authorised-discretion
+      label: Representative discretion
+      rule: >-
+        Apply the discretion that I have explicitly permitted.
+        Remain within applicable authority and protected limits.
+
+    - level: 10
+      id: unresolved-decision
+      label: Unresolved decision
+      rule: >-
+        Use the applicable lawful decision-making standard.
+        Seek clinical, ethical or legal guidance when needed.
+        Do not invent a preference on my behalf.
+
+  interpretationRules:
+    - A treatment preference is not a medical order.
+    - An acceptable burden is not consent to a treatment.
+    - An unacceptable health state is not a refusal of all care.
+    - Permission to consider treatment is not an obligation to provide it.
+    - A preference for comfort does not automatically exclude treatment.
+    - A preference for longer life does not require futile or unlawful care.
+    - A preference for home does not require unwilling family care.
+    - Financial authority does not confer medical consent authority.
+    - Consultation does not confer a veto.
+    - Information access does not confer decision authority.
+
+  unforeseenDecisionProcess:
+
+    - step: 1
+      action: Identify the decision and its urgency.
+
+    - step: 2
+      action: Establish who has authority to decide.
+
+    - step: 3
+      action: Identify applicable formal instructions.
+
+    - step: 4
+      action: Establish the current health state and likely outcomes.
+
+    - step: 5
+      action: Compare available options, including no proposed intervention.
+
+    - step: 6
+      action: Apply protected limits and confirmed exceptions.
+
+    - step: 7
+      action: Apply the relevant decision-specific policy.
+
+    - step: 8
+      action: Compare the remaining options against my ordered goals.
+
+    - step: 9
+      action: Apply my permitted representative discretion.
+
+    - step: 10
+      action: Record the decision, its reasons and when to review it.
+
+  clinicalInformationRequired:
+    - Expected benefit with treatment
+    - Expected outcome without treatment
+    - Likelihood of the intended benefit
+    - Expected duration of the benefit
+    - Treatment duration and frequency
+    - Likely discomfort and loss of abilities
+    - Risk of serious or lasting complications
+    - Less burdensome alternatives
+    - Consequences of delaying or stopping treatment
+    - Financial and caregiver implications
+
+  tieBreaker: >-
+    If two options serve my confirmed goals about equally well,
+    use my selected tie-breaker. If that does not resolve the
+    decision, apply my discretion policy and the applicable
+    lawful decision-making standard.
+
+  urgencyPolicy: >-
+    If a decision can safely wait, clarify important uncertainty
+    before making a difficult or irreversible decision.
+    If it cannot safely wait, clinicians and authorised
+    decision-makers must follow applicable emergency requirements
+    and available valid instructions.
+
+  disagreementPolicy: >-
+    Seek agreement through discussion of my wishes and the
+    clinical facts. Do not decide by family majority vote.
+    If a disagreement concerns authority, validity, serious
+    harm or interpretation, seek appropriate independent advice.
+
+# ============================================================
+# AUTHORITY MATRIX
+#
+# These are proposed functional responsibilities.
+# They do not establish legal authority.
+# Resolve the applicable person through the recorded appointment
+# and applicable law.
+# ============================================================
+
+authorityMatrix:
+
+  - id: treatment-consent
+    decision: Medical treatment consent or refusal
+
+    decide: effective-healthcare-decision-maker
+
+    advise:
+      - treating-clinician
+
+    inform:
+      - permitted-medical-information-recipients
+
+    implement:
+      - treating-clinician
+      - clinical-team
+
+    authoriseExpenditure: effective-financial-decision-maker
+
+    fallback: lawful-default-decision-maker
+
+  - id: prescribing
+    decision: Medication selection and prescribing
+
+    decide: treating-clinician
+
+    advise:
+      - effective-healthcare-decision-maker
+      - relevant-specialists
+
+    inform:
+      - effective-healthcare-decision-maker
+
+    implement:
+      - authorised-clinical-team
+
+    authoriseExpenditure: effective-financial-decision-maker
+
+    conditions:
+      - Subject to applicable consent requirements.
+      - Subject to professional prescribing responsibilities.
+
+    fallback: another-authorised-clinician
+
+  - id: treatment-trial
+    decision: Start, continue, revise or stop a treatment trial
+
+    decide:
+      consent: effective-healthcare-decision-maker
+      clinical-plan: treating-clinician
+
+    advise:
+      - relevant-specialists
+
+    inform:
+      - permitted-medical-information-recipients
+
+    implement:
+      - clinical-team
+
+    authoriseExpenditure: effective-financial-decision-maker
+
+    fallback: applicable-clinical-and-consent-process
+
+  - id: care-location
+    decision: Place of care and hospital transfer
+
+    decide: effective-healthcare-decision-maker
+
+    advise:
+      - treating-clinician
+      - available-caregivers
+      - financial-representative
+
+    inform:
+      - permitted-medical-information-recipients
+
+    implement:
+      - care-coordinator
+
+    authoriseExpenditure: effective-financial-decision-maker
+
+    fallback: lawful-placement-decision-maker
+
+    conditions:
+      - Subject to applicable placement authority.
+      - Subject to clinical suitability and practical availability.
+      - Does not permit compulsory family caregiving.
+
+  - id: care-expenditure
+    decision: Additional expenditure on care
+
+    decide: effective-financial-decision-maker
+
+    advise:
+      - effective-healthcare-decision-maker
+      - treating-clinician
+
+    inform:
+      - effective-healthcare-decision-maker
+
+    implement:
+      - authorised-payer
+
+    authoriseExpenditure: effective-financial-decision-maker
+
+    fallback: lawful-financial-decision-maker
+
+  - id: visitors
+    decision: Visitor access and personal contact
+
+    decide: effective-personal-decision-maker
+
+    advise:
+      - caregivers
+      - clinical-team
+
+    inform:
+      - affected-permitted-visitors
+
+    implement:
+      - caregivers
+      - care-facility
+
+    authoriseExpenditure: not-applicable
+
+    fallback: lawful-personal-decision-maker
+
+    conditions:
+      - Respect current wishes where possible.
+      - Respect privacy, safety and applicable facility requirements.
+
+  - id: cultural-arrangements
+    decision: Spiritual and cultural arrangements
+
+    decide: effective-personal-decision-maker
+
+    advise:
+      - designated-cultural-contact
+      - clinical-team
+
+    inform:
+      - permitted-contacts
+
+    implement:
+      - personal-arrangements-contact
+
+    authoriseExpenditure: effective-financial-decision-maker
+
+    fallback: lawful-personal-decision-maker
+
+  - id: research
+    decision: Research participation
+
+    decide: legally-permitted-research-consent-provider
+
+    advise:
+      - treating-clinician
+      - research-team
+
+    inform:
+      - persons-permitted-by-research-and-privacy-requirements
+
+    implement:
+      - authorised-research-team
+
+    authoriseExpenditure: effective-financial-decision-maker
+
+    fallback: applicable-research-consent-process
+
+    conditions:
+      - This questionnaire does not provide research consent.
+
+  - id: after-death
+    decision: Funeral, burial and other arrangements after death
+
+    decide: after-death-authority
+
+    advise:
+      - family
+      - designated-cultural-contact
+
+    inform:
+      - permitted-notification-contacts
+
+    implement:
+      - authorised-service-provider
+
+    authoriseExpenditure: lawful-after-death-financial-authority
+
+    fallback: applicable-after-death-legal-process
+
+    conditions:
+      - Do not assume healthcare authority continues after death.
+
+authorityResolution:
+
+  healthcare:
+    sequence:
+      - patient-if-capable
+      - verified-healthcare-representative
+      - verified-backup-representative
+      - lawful-default-decision-maker
+
+    whenUnresolved: >-
+      Ask the care team to identify the lawful decision-maker.
+      Do not assign authority to a relative automatically.
+
+  financial:
+    sequence:
+      - patient-if-capable-and-authorised
+      - verified-financial-representative
+      - lawful-financial-decision-maker
+
+    whenUnresolved: >-
+      Do not treat this guide as permission to access funds,
+      sell assets or commit another person's resources.
+
+  personal:
+    sequence:
+      - patient-where-capable
+      - verified-authority-for-specific-personal-decision
+      - lawful-personal-decision-maker
+
+  afterDeath:
+    sequence:
+      - verified-after-death-authority
+      - applicable-after-death-legal-process
+
+# ============================================================
+# CORE SECTION 1
+# IDENTITY AND AUTHORITY
+# Questions 1–5
+# Estimated time: 5 minutes
+# ============================================================
+
+guidedSections:
+
+  - id: identity-authority
+    nav: People and authority
+    required: true
+    estimatedMinutes: 5
+
+    questions:
+
+      # QUESTION 1
+
+      - id: patient
+        title: Who does this guide apply to?
+        type: factual
+        required: true
+        estimatedSeconds: 30
+        policy: identity
+
+        fields:
+          - key: fullName
+            label: Full legal name
+            type: text
+            required: true
+
+          - key: dateOfBirth
+            label: Date of birth
+            type: date
+            required: true
+
+          - key: jurisdiction
+            label: Country or jurisdiction where care is expected
+            type: text
+            required: true
+
+          - key: additionalJurisdictions
+            label: Other jurisdictions where care may occur
+            type: text
+            required: false
+
+      # QUESTION 2
+
+      - id: representative
+        title: Who should make healthcare decisions for you?
+        type: delegation
+        required: true
+        estimatedSeconds: 90
+        policy: healthcare-authority
+
+        intro: >-
+          Choose someone who understands your wishes and
+          is willing to speak for you. A separate legal
+          appointment may be necessary.
+
+        fields:
+          - key: appointmentStatus
+            type: single-choice
+            required: true
+
+            options:
+              - id: formally-appointed
+                label: I have formally appointed a representative
+
+              - id: nominated-not-appointed
+                label: I have chosen someone but must arrange formal appointment
+
+              - id: lawful-default
+                label: I prefer the decision-maker identified under applicable law
+
+              - id: unresolved
+                label: I am not sure who I want to represent me
+
+          - key: primary
+            label: First-choice representative
+            type: person
+            requiredWhen:
+              field: appointmentStatus
+              in:
+                - formally-appointed
+                - nominated-not-appointed
+
+            fields:
+              - fullName
+              - relationship
+              - phone
+              - email
+              - willingnessConfirmed
+
+          - key: alternate
+            label: Backup representative
+            type: person
+            required: false
+
+          - key: noBackupFallback
+            type: single-choice
+            showWhen:
+              field: alternate
+              isEmpty: true
+            required: true
+
+            options:
+              - id: lawful-default
+                label: Use the applicable lawful fallback
+
+              - id: unresolved
+                label: Help me identify an appropriate fallback
+
+      # QUESTION 3
+
+      - id: other-authorities
+        title: Who should handle decisions outside healthcare consent?
+        type: delegation
+        required: true
+        estimatedSeconds: 60
+        policy: non-medical-authority
+
+        intro: >-
+          The person who consents to treatment does not
+          necessarily have authority to spend money,
+          manage personal arrangements or arrange a funeral.
+
+        fields:
+          - key: financialAuthority
+            label: Financial decisions
+            type: authority-selector
+            required: true
+
+            options:
+              - existing-verified-financial-representative
+              - same-person-if-separately-authorised
+              - another-named-person
+              - lawful-default
+              - unresolved
+
+            requirePersonFor:
+              - existing-verified-financial-representative
+              - another-named-person
+
+          - key: personalAuthority
+            label: Visitors and personal arrangements
+            type: authority-selector
+            required: true
+
+            options:
+              - healthcare-representative-if-authorised
+              - another-named-person
+              - lawful-default
+
+          - key: afterDeathAuthority
+            label: Arrangements after death
+            type: authority-selector
+            required: true
+
+            options:
+              - existing-separately-authorised-person
+              - another-named-person
+              - lawful-default
+
+          - key: authorityRestrictions
+            label: Additional limits on authority
+            type: scoped-authority-restrictions
+            required: false
+
+            itemFields:
+              - decisionCategory
+              - restrictedPerson
+              - restriction
+              - replacementAuthority
+
+      # QUESTION 4
+
+      - id: discretion
+        title: How much flexibility may your representative have?
+        type: delegation
+        required: true
+        estimatedSeconds: 60
+        policy: representative-discretion
+
+        intro: >-
+          This applies to non-binding preferences.
+          It does not permit anyone to disregard a valid
+          directive or exceed their lawful authority.
+
+        options:
+          - id: limited
+            label: >-
+              Follow my preferences closely. Depart only
+              when they cannot be followed or do not apply.
+
+          - id: goal-based
+            label: >-
+              Depart from ordinary preferences when doing so
+              better achieves my confirmed higher-priority goals.
+
+          - id: broad
+            label: >-
+              Adapt ordinary preferences to new circumstances,
+              even when the result differs from my usual priorities.
+
+          - id: decision-specific
+            label: Set different levels of flexibility for different decisions
+
+        fields:
+          - key: categoryDiscretion
+            type: matrix
+            showWhen:
+              answer: decision-specific
+            required: true
+
+            rows:
+              - medical-treatment
+              - symptom-management
+              - place-of-care
+              - personal-arrangements
+
+            options:
+              - limited
+              - goal-based
+              - broad
+
+          - key: exceptionConsultation
+            label: Consultation before departing from a preference
+            type: single-choice
+            required: true
+
+            options:
+              - id: clinical-only
+                label: Consult the relevant professional
+
+              - id: named-person
+                label: Consult the relevant professional and a person I name
+
+              - id: independent-review
+                label: Seek independent advice for significant departures
+
+          - key: consultationPerson
+            type: person
+            requiredWhen:
+              field: exceptionConsultation
+              equals: named-person
+
+        restrictions:
+          - Protected limits remain applicable.
+          - Formal instructions remain subject to their legal effect.
+          - Consultation requirements do not confer decision authority.
+          - Financial authority is determined separately.
+
+      # QUESTION 5
+
+      - id: documents
+        title: Have you already made a legal care document?
+        type: factual
+        required: true
+        estimatedSeconds: 60
+        policy: formal-documents
+
+        intro: >-
+          Existing medical orders and formal directives
+          may contain instructions that this guide cannot change.
+
+        fields:
+          - key: documentStatus
+            type: single-choice
+            required: true
+
+            options:
+              - id: existing
+                label: I have one or more formal documents
+
+              - id: none-known
+                label: I have no known formal documents
+
+              - id: uncertain
+                label: I am not sure what documents exist
+
+          - key: documentRegister
+            type: document-list
+            requiredWhen:
+              field: documentStatus
+              equals: existing
+
+            itemFields:
+              - documentType
+              - title
+              - date
+              - jurisdiction
+              - storageLocation
+              - relevantInstructions
+              - applicableCircumstances
+              - verificationStatus
+
+            documentTypes:
+              - healthcare-appointment
+              - financial-appointment
+              - advance-directive
+              - resuscitation-order
+              - other-medical-order
+              - after-death-instructions
+              - other
+
+          - key: professionalContact
+            label: Clinic or professional who can locate the documents
+            type: person
+            required: false
+
+# ============================================================
+# CORE SECTION 2
+# GOALS AND ACCEPTABLE OUTCOMES
+# Questions 6–10
+# Estimated time: 6 minutes
+# ============================================================
+
+  - id: goals-outcomes
+    nav: What makes life worthwhile to me
+    required: true
+    estimatedMinutes: 6
+
+    questions:
+
+      # QUESTION 6
+
+      - id: valued-abilities
+        title: What do I value in daily life?
+        type: priority
+        required: true
+        estimatedSeconds: 60
+        policy: valued-abilities
+
+        intro: >-
+          Think about abilities and experiences you could
+          still value with help, equipment or changes
+          to your surroundings.
+
+        typeConfig:
+          input: ranking
+          minimumSelections: 1
+          maximumSelections: 3
+          allowTies: false
+
+        options:
+          - id: awareness
+            label: Being aware of myself and my surroundings
+
+          - id: recognition
+            label: Recognising people close to me
+
+          - id: communication
+            label: Communicating through speech, gestures or other methods
+
+          - id: enjoyment
+            label: Experiencing enjoyment or meaningful interaction
+
+          - id: personal-choice
+            label: Making everyday choices
+
+          - id: physical-independence
+            label: Doing everyday activities for myself
+
+          - id: relationships
+            label: Maintaining meaningful relationships
+
+          - id: spiritual-life
+            label: Participating in my beliefs or traditions
+
+          - id: other
+            label: Another ability or experience
+
+        fields:
+          - key: otherAbility
+            type: text
+            requiredWhen:
+              selectedOption: other
+
+        interpretation: >-
+          These are ranked desirable outcomes.
+          Selecting one does not make it a minimum requirement
+          for continued life-prolonging treatment.
+
+      # QUESTION 7
+
+      - id: acceptable-outcome
+        title: What is the minimum outcome I would accept?
+        type: conditional-policy
+        required: true
+        estimatedSeconds: 90
+        policy: acceptable-health-outcome
+
+        intro: >-
+          Imagine that the care team expects a major loss
+          of abilities to be permanent. This question concerns
+          the resulting life, not a temporary period of illness.
+
+        options:
+          - id: no-fixed-minimum
+            label: >-
+              I do not define a minimum level of ability.
+              Assess my situation and experience at the time.
+
+          - id: all-required
+            label: I would need to retain all the abilities I select below
+
+          - id: any-sufficient
+            label: Retaining at least one of the abilities below could be sufficient
+
+          - id: custom-combination
+            label: A particular combination of abilities would be necessary
+
+          - id: delegate
+            label: Let my representative assess acceptable outcomes
+
+        fields:
+          - key: minimumAbilities
+            type: choices
+            optionsFrom: valued-abilities.options
+            minimumSelections: 1
+            showWhen:
+              answerIn:
+                - all-required
+                - any-sufficient
+                - custom-combination
+            required: true
+
+          - key: combination
+            label: Define which abilities must remain together
+            type: boolean-combination-builder
+            showWhen:
+              answer: custom-combination
+            required: true
+
+          - key: permanentDependence
+            label: What level of permanent physical dependence could you accept?
+            type: single-choice
+            required: true
+
+            options:
+              - id: independent-only
+                label: I need to manage basic personal care without another person's help
+
+              - id: intermittent-help
+                label: I could accept intermittent personal assistance
+
+              - id: daily-help
+                label: I could accept daily help but not complete dependence
+
+              - id: complete-dependence
+                label: I could accept complete physical dependence
+
+              - id: delegate
+                label: Assess my dependence in the circumstances at the time
+
+        evaluation:
+          requiredAbilitiesAndDependence: all
+          considerAssistiveMethods: true
+          permanentLossRequiresClinicalAssessment: true
+
+      # QUESTION 8
+
+      - id: general-priorities
+        title: Which goals matter most to me when they conflict?
+        type: priority
+        required: true
+        estimatedSeconds: 90
+        policy: general-goal-hierarchy
+
+        intro: >-
+          Put the goals in order. The first goal should
+          receive the most weight when other applicable
+          instructions do not settle the decision.
+
+        typeConfig:
+          input: ranking
+          minimumSelections: 3
+          maximumSelections: 5
+          allowTies: false
+
+        optionsFrom: definitions.careGoals
+
+        fields:
+          - key: tieBreaker
+            label: If options serve my goals about equally well
+            type: single-choice
+            required: true
+
+            options:
+              - id: lower-burden
+                label: Choose the option with less overall burden
+
+              - id: reversible
+                label: Choose the option that preserves future choices
+
+              - id: lower-financial-cost
+                label: Choose the option with lower financial cost
+
+              - id: delegate
+                label: Let my representative choose
+
+        interpretation: >-
+          The ranking supplies a general fallback.
+          It does not override treatment-specific policies
+          or confirmed limits.
+
+      # QUESTION 9
+
+      - id: care-goal
+        title: How should my goals change as my health changes?
+        type: conditional-policy
+        required: true
+        estimatedSeconds: 75
+        policy: health-state-goals
+
+        intro: >-
+          You may want different care when recovery is likely,
+          when you have a lasting disability, or when death
+          is approaching.
+
+        typeConfig:
+          input: ordered-goal-matrix
+          rowsFrom: definitions.healthStates
+          goalOptionsFrom: definitions.careGoals
+          minimumRankedGoalsPerRow: 1
+          maximumRankedGoalsPerRow: 3
+          allowTies: false
+          allowInheritGeneralPriorities: true
+
+        requiredColumns:
+          - primaryGoal
+          - inheritRemainingGeneralPriorities
+
+        optionalColumns:
+          - secondaryGoal
+          - thirdGoal
+
+        interpretation: >-
+          The selected goals take precedence over general
+          priorities for the applicable health state.
+          Other general priorities remain in their existing
+          order when inheritance is selected.
+
+      # QUESTION 10
+
+      - id: lasting-change
+        title: What should happen if an acceptable recovery is no longer likely?
+        type: trade-off
+        required: true
+        estimatedSeconds: 45
+        policy: treatment-below-acceptable-outcome
+
+        intro: >-
+          Imagine that treatment could extend your life,
+          but the care team does not expect recovery
+          to the outcome you described.
+
+          This does not mean that symptom relief, nursing
+          or other beneficial care should stop.
+
+        options:
+          - id: life-extension-justifies-treatment
+            label: >-
+              Additional life may justify treatment even
+              without recovery of my minimum abilities.
+
+          - id: low-burden-only
+            label: >-
+              Additional life may justify treatment only
+              when the overall burden remains low.
+
+          - id: specific-benefit-only
+            label: >-
+              Additional life alone is insufficient.
+              Treatment must offer another benefit I value.
+
+          - id: comfort-focused
+            label: >-
+              Prefer care directed at symptom relief rather
+              than extending life in that condition.
+
+          - id: delegate
+            label: Let my representative decide within my confirmed limits
+
+        fields:
+          - key: additionalBenefit
+            type: benefit-selector
+            requiredWhen:
+              answer: specific-benefit-only
+
+            optionsFrom: definitions.benefitTypes
+
+            exclude:
+              - life-extension-alone
+
+        interpretation: >-
+          Apply this policy only when acceptable recovery
+          is no longer reasonably expected.
+          It does not independently establish a binding
+          treatment refusal.
+
+# ============================================================
+# CORE SECTION 3
+# TREATMENT BENEFITS AND BURDENS
+# Questions 11–15
+# Estimated time: 8 minutes
+# ============================================================
+
+  - id: treatment-burdens
+    nav: When I would want medical treatment
+    required: true
+    estimatedMinutes: 8
+
+    questions:
+
+      # QUESTION 11
+
+      - id: possible-recovery
+        title: What chance of recovery would justify difficult treatment?
+        type: trade-off
+        required: true
+        estimatedSeconds: 90
+        policy: recovery-benefit-threshold
+
+        intro: >-
+          Assume recovery would meet your acceptable outcome
+          criteria. Select the lowest chance of recovery
+          that would justify each level of treatment burden.
+
+          These are hypothetical thresholds.
+          Actual medical estimates may be uncertain.
+
+        typeConfig:
+          input: threshold-matrix
+          optionsFrom: definitions.probabilityThresholds
+
+          rows:
+            - id: low
+              label: Low burden
+              description: >-
+                Limited disruption, manageable discomfort
+                and little risk of lasting harm.
+
+            - id: moderate
+              label: Moderate burden
+              description: >-
+                Significant disruption, repeated procedures
+                or a demanding temporary recovery.
+
+            - id: high
+              label: High burden
+              description: >-
+                Intensive care, substantial distress,
+                prolonged dependence or significant
+                risk of lasting harm.
+
+          requiredEveryRow: true
+
+        constraints:
+          - higher-burden-cannot-require-lower-benefit-probability
+          - not-worthwhile-is-maximum-restriction
+          - delegated-thresholds-are-not-numeric-thresholds
+
+        example: >-
+          I might accept a low-burden treatment for a
+          1 in 10 chance of recovery, but require a
+          1 in 2 chance before accepting intensive care.
+
+      # QUESTION 12
+
+      - id: treatment-duration
+        title: How long would I accept burdensome treatment?
+        type: conditional-policy
+        required: true
+        estimatedSeconds: 120
+        policy: treatment-duration-limits
+
+        intro: >-
+          Assume that the treatment meets your other
+          applicable requirements. Specify how long
+          you would normally accept its burdens.
+
+          A maximum duration is not a requirement
+          to continue treatment until that time.
+
+        typeConfig:
+          input: duration-matrix
+          optionsFrom: definitions.durationOptions
+
+          rows:
+            - id: hospital
+              label: Continuous hospital stay
+
+            - id: intensive-care
+              label: Intensive care or invasive life support
+
+            - id: rehabilitation
+              label: Demanding rehabilitation or recovery programme
+
+            - id: recurring-treatment
+              label: Ongoing repeated treatment or procedures
+
+          columns:
+            - id: acceptable-recovery
+              label: To achieve acceptable recovery
+
+            - id: preserve-current-life
+              label: To preserve my present acceptable daily life
+
+            - id: life-extension-alone
+              label: For longer life without acceptable recovery
+
+          requiredEveryCell: true
+          allowCopyFromPreviousColumn: true
+          allowDelegate: true
+
+        fields:
+          - key: durationStrength
+            label: How should these durations be treated?
+            type: single-choice
+            required: true
+
+            options:
+              - id: review-threshold
+                label: Review and obtain a new justification before exceeding them
+
+              - id: strong-limit
+                label: Treat them as strong limits unless an explicit exception applies
+
+        durationMeasurement:
+          hospital: cumulative-days-per-related-illness-episode
+          intensive-care: cumulative-days-per-related-illness-episode
+          rehabilitation: elapsed-programme-days
+          recurring-treatment: elapsed-calendar-days
+
+          resetOnFacilityTransfer: false
+          resetOnBriefInterruption: false
+          resetRequiresNewClinicalEpisode: true
+
+        interpretation: >-
+          Reaching a duration threshold requires review.
+          It must not automatically generate an instruction
+          to withdraw a treatment.
+
+      # QUESTION 13
+
+      - id: recurring-treatment
+        title: When would repeated treatment become too burdensome?
+        type: trade-off
+        required: true
+        estimatedSeconds: 90
+        policy: recurring-treatment-intensity
+
+        intro: >-
+          Some treatments require repeated visits or procedures.
+          Examples include dialysis, blood transfusions
+          and regular intravenous treatments.
+
+          Duration alone does not describe the burden.
+
+        fields:
+          - key: maximumFrequency
+            label: Maximum acceptable treatment frequency
+            type: single-choice
+            required: true
+
+            options:
+              - id: none
+                label: No ongoing repeated treatment
+
+              - id: monthly
+                label: About once a month
+
+              - id: weekly
+                label: About once a week
+
+              - id: several-weekly
+                label: Several times a week
+
+              - id: daily
+                label: Daily if necessary
+
+              - id: no-fixed-limit
+                label: No fixed frequency limit if the benefit remains worthwhile
+
+              - id: delegate
+                label: Let my representative determine the frequency
+
+          - key: minimumUsefulBenefit
+            label: Minimum benefit that would justify this routine
+            type: single-choice
+            required: true
+
+            options:
+              - id: acceptable-recovery
+                label: Recovery towards my acceptable outcome
+
+              - id: preserve-daily-life
+                label: Maintaining an acceptable daily life
+
+              - id: symptom-relief
+                label: Substantial relief of symptoms
+
+              - id: life-extension-alone
+                label: Longer life, even without improved abilities
+
+              - id: state-goal
+                label: The applicable goal for my health state
+
+              - id: delegate
+                label: Let my representative assess the benefit
+
+          - key: minimumBenefitDuration
+            label: How long must the useful benefit normally last?
+            type: single-choice
+            required: true
+
+            options:
+              - id: hours
+                label: Several hours
+
+              - id: days
+                label: Several days
+
+              - id: weeks
+                label: Several weeks
+
+              - id: months
+                label: Several months
+
+              - id: between-sessions
+                label: Most of the interval between treatments
+
+              - id: delegate
+                label: Assess the benefit in the circumstances
+
+        inherits:
+          - treatment-duration-limits
+          - recovery-benefit-threshold
+          - treatment-below-acceptable-outcome
+
+      # QUESTION 14
+
+      - id: burdens
+        title: Which personal costs would limit treatment?
+        type: trade-off
+        required: true
+        estimatedSeconds: 90
+        policy: non-financial-burden-limits
+
+        intro: >-
+          Specify what you would accept for a benefit
+          that meets your other treatment requirements.
+
+          Do not include reduced alertness, hospital duration,
+          financial cost or family care here.
+          Those subjects have their own policies.
+
+        typeConfig:
+          input: conditional-burden-selector
+          maximumCustomLimits: 3
+          requireExplicitGeneralPolicy: true
+
+        fields:
+          - key: generalBurdenPolicy
+            type: single-choice
+            required: true
+
+            options:
+              - id: low-only
+                label: Accept only low personal burdens
+
+              - id: temporary-moderate
+                label: Accept moderate burdens temporarily
+
+              - id: temporary-high
+                label: Accept substantial temporary burdens for sufficient benefit
+
+              - id: benefit-dependent
+                label: Assess all burdens against the expected benefit
+
+          - key: specificLimits
+            label: Personal costs requiring a more specific limit
+            type: conditional-limit-list
+            maximumItems: 3
+
+            itemFields:
+              - key: burden
+                type: single-choice
+
+                options:
+                  - physical-pain
+                  - invasive-procedures
+                  - temporary-dependence
+                  - separation-from-loved-ones
+                  - missing-important-event
+                  - risk-of-lasting-complications
+
+              - key: maximumSeverity
+                type: severity-selector
+                required: true
+
+              - key: maximumDuration
+                type: duration-selector
+                requiredWhen:
+                  field: burden
+                  notEquals: risk-of-lasting-complications
+
+              - key: maximumRisk
+                type: probability-or-delegation
+                requiredWhen:
+                  field: burden
+                  equals: risk-of-lasting-complications
+
+              - key: qualifyingBenefit
+                type: benefit-selector
+                required: true
+
+              - key: strength
+                type: instruction-strength
+                required: true
+
+        interpretation: >-
+          Do not assume that a temporary burden is acceptable
+          indefinitely. Any risk estimate must come from
+          the treating team.
+
+      # QUESTION 15
+
+      - id: uncertain-recovery
+        title: What should justify a treatment trial?
+        type: conditional-policy
+        required: true
+        estimatedSeconds: 90
+        policy: treatment-trial
+
+        intro: >-
+          When the benefit of treatment is uncertain,
+          a treatment trial can help establish whether
+          it is achieving an agreed goal.
+
+          The team should agree on review criteria
+          before starting whenever possible.
+
+        options:
+          - id: normal-threshold
+            label: >-
+              Consider a trial only when the treatment
+              meets my usual benefit and burden thresholds.
+
+          - id: lower-threshold-for-trial
+            label: >-
+              Accept a lower chance of benefit for a
+              limited trial if it may resolve important uncertainty.
+
+          - id: avoid-burdensome-trials
+            label: >-
+              Avoid burdensome trials when the expected
+              benefit cannot be estimated sufficiently.
+
+          - id: delegate
+            label: Let my representative assess whether a trial is worthwhile
+
+        fields:
+          - key: trialProbability
+            type: single-choice
+            optionsFrom: definitions.probabilityThresholds
+            requiredWhen:
+              answer: lower-threshold-for-trial
+
+          - key: trialMaximumDuration
+            label: Maximum initial trial duration
+            type: duration-selector
+            required: true
+
+          - key: reviewInterval
+            label: How should the review interval be determined?
+            type: single-choice
+            required: true
+
+            optionsFrom: definitions.reviewIntervals
+
+          - key: continuationRequirement
+            label: What must justify continuing after a review?
+            type: single-choice
+            required: true
+
+            options:
+              - id: measurable-progress
+                label: Measurable progress towards the agreed goal
+
+              - id: progress-or-supported-reason
+                label: Progress or a clinically supported reason why more time is needed
+
+              - id: continued-plausible-benefit
+                label: A continuing medically plausible chance of the agreed benefit
+
+              - id: delegate
+                label: Let my representative assess continuation
+
+        requiredTrialPlan:
+          - intendedBenefit
+          - minimumSuccessCriteria
+          - desirableSecondaryOutcomes
+          - observableSignsOfProgress
+          - initialDuration
+          - reviewDate
+          - earlyReviewTriggers
+          - conditionsForContinuation
+          - conditionsForReconsideringTreatment
+          - carePlanIfTrialEnds
+
+        trialReviewRules:
+          - Reassess if significant new harm or distress develops.
+          - Reassess if the intended benefit becomes unattainable.
+          - Do not extend a trial automatically.
+          - Document the reason for each extension.
+          - Continue appropriate symptom relief and nursing care.
+          - Obtain applicable consent for treatment changes.
+
+        goalResolution: >-
+          Derive the trial's intended benefit from the
+          applicable health-state goal, acceptable outcome
+          criteria and treatment-specific policy.
+          Do not ask the patient to define the same goal twice.
+
+# ============================================================
+# CORE SECTION 4
+# SPECIFIC MEDICAL SITUATIONS
+# Questions 16–21
+# Estimated time: 7 minutes
+# ============================================================
+
+  - id: medical-situations
+    nav: Important medical situations
+    required: true
+    estimatedMinutes: 7
+
+    questions:
+
+      # QUESTION 16
+
+      - id: resuscitation
+        title: What should guide attempts to restart your heart?
+        type: conditional-policy
+        required: true
+        estimatedSeconds: 90
+        policy: resuscitation
+
+        intro: >-
+          Cardiopulmonary resuscitation, or CPR, attempts
+          to restore circulation when the heart stops.
+
+          It may cause injuries and may lead to intensive care.
+          Its likely benefit depends on your condition
+          and the cause of the cardiac arrest.
+
+          This answer is a preference, not a DNR medical order.
+
+        typeConfig:
+          input: conditional-choice-matrix
+          rowsFrom: definitions.healthStates
+          requiredEveryRow: true
+          allowCopyFromPreviousRow: true
+
+        options:
+          - id: consider-if-goals-met
+            label: Consider CPR if it could achieve my applicable goals
+
+          - id: consider-if-appropriate
+            label: Consider CPR if medically appropriate, even if recovery is uncertain
+
+          - id: prefer-no-cpr
+            label: Prefer that CPR not be attempted
+
+          - id: delegate
+            label: Leave the decision to the authorised person and clinical team
+
+        fields:
+          - key: professionalReview
+            type: single-choice
+            required: true
+
+            options:
+              - id: discussed
+                label: I have discussed these preferences with a clinician
+
+              - id: not-discussed
+                label: I have not yet discussed these preferences with a clinician
+
+        outputRestrictions:
+          generateDNROrder: false
+          generateBindingRefusal: false
+          inferCPRFromGeneralComfortGoal: false
+
+      # QUESTION 17
+
+      - id: prolonged-unresponsiveness
+        title: What if you remain unconscious or show very limited awareness?
+        type: conditional-policy
+        required: true
+        estimatedSeconds: 60
+        policy: prolonged-unresponsiveness
+
+        intro: >-
+          Illness, brain injury and medication can affect
+          awareness. Recovery may be difficult to predict.
+
+          Ask the team to assess reversible causes,
+          communication difficulties and signs of awareness.
+
+          This question concerns continued life-sustaining
+          treatment after appropriate assessment.
+
+        options:
+          - id: apply-general-policy
+            label: Apply my existing recovery, outcome and treatment-trial policies
+
+          - id: additional-assessment-time
+            label: Allow additional assessment time before applying my usual limits
+
+          - id: continue-despite-low-awareness-prospect
+            label: >-
+              Consider continued life support even when recovery
+              of awareness is considered very unlikely.
+
+          - id: prefer-comfort
+            label: >-
+              When appropriate repeated assessments indicate
+              that recovery to my acceptable outcome is very
+              unlikely, prefer comfort-focused care.
+
+          - id: delegate
+            label: Let my representative decide with specialist advice
+
+        fields:
+          - key: additionalAssessmentDuration
+            type: duration-selector
+            requiredWhen:
+              answer: additional-assessment-time
+
+          - key: extendedSupportReview
+            type: review-interval
+            requiredWhen:
+              answer: continue-despite-low-awareness-prospect
+
+        requirements:
+          - Appropriate clinical assessment
+          - Consideration of medication effects
+          - Consideration of reversible causes
+          - Reassessment appropriate to the condition
+          - Review of applicable formal directives
+
+      # QUESTION 18
+
+      - id: memory-loss
+        title: What if you have advanced memory loss and develop a new illness?
+        type: trade-off
+        required: true
+        estimatedSeconds: 45
+        policy: advanced-memory-loss-treatment
+
+        intro: >-
+          Imagine that you need substantial daily help
+          and often do not recognise people close to you.
+          You may still enjoy familiar activities or company.
+
+          A new illness could be treatable even though
+          the memory loss cannot be reversed.
+
+          This question concerns whether to treat the illness,
+          not whether to transfer you to hospital.
+
+        options:
+          - id: apply-general-policy
+            label: Apply my existing acceptable-outcome and treatment-benefit policies
+
+          - id: restore-baseline
+            label: >-
+              Accept treatment that could restore my previous
+              daily life, even if that life falls below my usual
+              acceptable outcome criteria.
+
+          - id: relief-only
+            label: >-
+              Prefer treatment for symptom relief rather than
+              treatment primarily intended to extend life.
+
+          - id: delegate
+            label: Let my representative assess my experience and likely benefit
+
+        interpretation: >-
+          Use the separate place-of-care policy for transfers.
+          Do not infer treatment restrictions from a diagnosis
+          of dementia alone.
+
+      # QUESTION 19
+
+      - id: ventilation
+        title: When would I accept mechanical breathing support?
+        type: conditional-policy
+        required: true
+        estimatedSeconds: 60
+        policy: mechanical-ventilation
+
+        intro: >-
+          A breathing machine may support recovery from
+          a temporary illness or provide prolonged support.
+
+          Breathing through a tube can require intensive care
+          and can affect communication and alertness.
+
+        options:
+          - id: apply-general-policy
+            label: Apply my existing recovery and treatment-duration policies
+
+          - id: trial-only
+            label: Prefer breathing support only as a time-limited recovery trial
+
+          - id: long-term-if-acceptable
+            label: >-
+              Consider long-term breathing support if
+              my acceptable outcome criteria can be met.
+
+          - id: long-term-even-below-minimum
+            label: >-
+              Consider long-term breathing support even
+              if my usual acceptable outcome criteria cannot be met.
+
+          - id: prefer-avoid-invasive
+            label: Prefer to avoid invasive mechanical ventilation
+
+          - id: delegate
+            label: Let my representative decide with the treating team
+
+        fields:
+          - key: durationOverride
+            label: Do you want a ventilation-specific duration limit?
+            type: optional-policy-override
+            optionsFrom: definitions.durationOptions
+
+          - key: longTermReview
+            type: review-interval
+            requiredWhen:
+              answerIn:
+                - long-term-if-acceptable
+                - long-term-even-below-minimum
+
+        inherits:
+          - treatment-duration-limits
+          - treatment-trial
+          - non-financial-burden-limits
+
+        scope:
+          appliesTo: invasive-mechanical-ventilation
+          excludes:
+            - ordinary-oxygen
+            - non-invasive-support-unless-explicitly-included
+
+      # QUESTION 20
+
+      - id: artificial-nutrition
+        title: When would I accept medically assisted nutrition or hydration?
+        type: conditional-policy
+        required: true
+        estimatedSeconds: 75
+        policy: medically-assisted-nutrition-hydration
+
+        intro: >-
+          Feeding tubes and medically assisted hydration
+          may support recovery or sustain life.
+
+          Their benefits and burdens differ depending on
+          the reason for treatment and the person's condition.
+
+          Ordinary assistance with eating and drinking
+          is a separate matter.
+
+        typeConfig:
+          input: conditional-choice-matrix
+          requiredEveryRow: true
+
+          rows:
+            - id: temporary-support
+              label: Temporary support during a potentially reversible illness
+
+            - id: long-term-support
+              label: Long-term support when recovery is unlikely
+
+            - id: dying
+              label: Support during the dying process
+
+        options:
+          - id: apply-general-policy
+            label: Apply my existing treatment-benefit and duration policies
+
+          - id: consider-time-limited
+            label: Consider only a trial with a specified benefit and review
+
+          - id: consider-ongoing
+            label: Consider ongoing support if medically appropriate
+
+          - id: prefer-avoid
+            label: Prefer to avoid medically assisted support in this situation
+
+          - id: delegate
+            label: Let my representative decide
+
+        fields:
+          - key: hydrationDifference
+            label: Should medically assisted hydration follow a different policy?
+            type: single-choice
+            required: true
+
+            options:
+              - id: same
+                label: Use the same decision criteria
+
+              - id: separate
+                label: Define a separate hydration policy
+
+          - key: hydrationPolicy
+            type: conditional-choice-matrix
+            reuseRowsAndOptionsFrom: artificial-nutrition
+            requiredWhen:
+              field: hydrationDifference
+              equals: separate
+
+        interpretation: >-
+          Preferences about medically assisted nutrition
+          do not automatically prohibit oral food, drinks,
+          mouth care or comfort feeding where appropriate.
+
+      # QUESTION 21
+
+      - id: near-death
+        title: Would additional time justify more treatment near death?
+        type: trade-off
+        required: true
+        estimatedSeconds: 90
+        policy: life-extension-near-death
+
+        intro: >-
+          Assume the care team does not expect recovery.
+          Treatment might provide additional time but
+          could also increase discomfort or disruption.
+
+          Which minimum benefit would justify that cost?
+
+        options:
+          - id: comfort-first
+            label: >-
+              Do not favour additional life when it would
+              increase distress or treatment burden.
+
+          - id: low-burden-extension
+            label: >-
+              Additional time may justify treatment
+              if its burdens remain low.
+
+          - id: specific-event
+            label: >-
+              Accept some additional burden for a defined
+              visit, milestone or other important event.
+
+          - id: extension-despite-burden
+            label: >-
+              Additional life may justify substantial
+              treatment burden within my specified limits.
+
+          - id: delegate
+            label: Let my representative make this decision
+
+        fields:
+          - key: event
+            label: Person, visit or event
+            type: text
+            requiredWhen:
+              answer: specific-event
+
+          - key: maximumExtraBurdenDuration
+            label: Maximum time to accept the additional burden
+            type: duration-selector
+            requiredWhen:
+              answerIn:
+                - specific-event
+                - extension-despite-burden
+
+          - key: maximumDistress
+            label: Maximum distress acceptable for the additional time
+            type: single-choice
+            optionsFrom: definitions.distressLevels
+            requiredWhen:
+              answerIn:
+                - specific-event
+                - extension-despite-burden
+
+          - key: minimumAdditionalTime
+            label: Minimum expected additional time
+            type: single-choice
+            requiredWhen:
+              answer: extension-despite-burden
+
+            options:
+              - hours
+              - days
+              - weeks
+              - months
+              - delegate
+
+        eventCompletionPolicy: >-
+          Reassess when the event occurs, becomes impossible
+          or the permitted duration or burden is reached.
+          Return to the otherwise applicable policy.
+
+# ============================================================
+# CORE SECTION 5
+# COMFORT, LOCATION AND INDEPENDENCE
+# Questions 22–25
+# Estimated time: 5 minutes
+# ============================================================
+
+  - id: comfort-location
+    nav: Comfort and daily care
+    required: true
+    estimatedMinutes: 5
+
+    questions:
+
+      # QUESTION 22
+
+      - id: alertness-balance
+        title: How much alertness would I give up for symptom relief?
+        type: trade-off
+        required: true
+        estimatedSeconds: 75
+        policy: alertness-symptom-relief
+
+        intro: >-
+          Assume that the available treatments cannot provide
+          both the same level of alertness and the same
+          level of symptom relief.
+
+          Select the outcome you would prefer.
+          Any reduction in alertness must be clinically
+          appropriate and subject to applicable consent.
+
+        typeConfig:
+          input: conditional-choice-matrix
+          requiredEveryRow: true
+          allowInheritOtherRow: true
+
+          rows:
+            - id: not-dying
+              label: While recovery or continued daily life remains possible
+
+            - id: dying
+              label: While the dying process is underway
+
+        options:
+          - id: preserve-alertness-moderate-distress
+            label: >-
+              Preserve alertness even if I experience
+              moderate discomfort.
+
+          - id: preserve-alertness-mild-distress
+            label: >-
+              Preserve alertness while discomfort is mild,
+              but accept reduced alertness for greater distress.
+
+          - id: prefer-relief
+            label: >-
+              Accept reduced alertness, including when
+              discomfort is mild, if this provides better relief.
+
+          - id: accept-substantial-sedation
+            label: >-
+              Give substantial symptom relief priority,
+              including substantial sedation when clinically
+              appropriate for otherwise uncontrollable distress.
+
+          - id: delegate
+            label: Let my representative and care team determine the balance
+
+        fields:
+          - key: reassessmentInterval
+            label: Reassess any significant reduction in alertness
+            type: single-choice
+            required: true
+
+            options:
+              - id: whenever-condition-changes
+                label: Whenever my condition or symptoms change
+
+              - id: daily-and-on-change
+                label: At least daily and whenever my condition changes
+
+              - id: clinician-defined
+                label: At an interval appropriate to the treatment and my condition
+
+        clinicalSafeguards:
+          - Seek effective less-sedating options where appropriate.
+          - Use proportionate symptom treatment.
+          - Do not interpret this answer as a request to hasten death.
+          - Substantial sedation requires applicable clinical assessment.
+          - Do not intentionally leave severe symptoms untreated.
+
+      # QUESTION 23
+
+      - id: place-and-support
+        title: When would I leave my preferred place of care?
+        type: trade-off
+        required: true
+        estimatedSeconds: 75
+        policy: place-of-care
+
+        intro: >-
+          Assume that suitable care is available in more
+          than one setting, but the benefits differ.
+
+          The preferred location may provide familiarity
+          while another setting may offer better treatment
+          or symptom control.
+
+        fields:
+          - key: preferredLocation
+            type: single-choice
+            required: true
+
+            options:
+              - home
+              - familiar-care-facility
+              - hospice-if-appropriate
+              - hospital
+              - no-fixed-preference
+              - delegate
+
+          - key: transferThreshold
+            label: What additional benefit would justify moving?
+            type: single-choice
+            required: true
+
+            options:
+              - id: any-meaningful-benefit
+                label: Any meaningful improvement in an applicable care goal
+
+              - id: substantial-benefit
+                label: A substantial improvement in an applicable care goal
+
+              - id: recovery-or-major-relief
+                label: A substantially better chance of recovery or relief of major distress
+
+              - id: essential-care-only
+                label: Only when essential care cannot be provided in my preferred location
+
+              - id: delegate
+                label: Let my representative compare available locations
+
+          - key: finalDaysOverride
+            label: Should a different transfer policy apply while dying?
+            type: single-choice
+            required: true
+
+            options:
+              - id: inherit
+                label: Use the same transfer criteria
+
+              - id: major-relief-only
+                label: Prefer transfer only to relieve distress that cannot be managed here
+
+              - id: delegate
+                label: Let my representative reassess the location
+
+          - key: fallbackLocation
+            label: If the preferred location is unavailable
+            type: single-choice
+            required: true
+
+            options:
+              - another-home-setting-if-feasible
+              - suitable-care-facility
+              - hospice-if-appropriate
+              - hospital-if-appropriate
+              - delegate
+
+        inherits:
+          - treatment-duration-limits
+          - independence-safety
+          - family-care-burden
+          - financial-policy
+
+      # QUESTION 24
+
+      - id: independence-safety
+        title: What risk would I accept to remain independent?
+        type: trade-off
+        required: true
+        estimatedSeconds: 60
+        policy: independence-and-safety
+
+        intro: >-
+          Assume that equipment and less restrictive
+          safety measures have already been considered.
+
+          Additional supervision would reduce your risk,
+          but would also reduce your privacy or independence.
+
+        options:
+          - id: minimum-residual-risk
+            label: >-
+              Accept substantial supervision to minimise
+              my remaining risk.
+
+          - id: minor-risk
+            label: >-
+              Accept a risk of minor injury to preserve
+              privacy and independence.
+
+          - id: moderate-risk
+            label: >-
+              Accept a meaningful risk of injury requiring
+              treatment to preserve independence.
+
+          - id: serious-risk
+            label: >-
+              Consider accepting some risk of serious injury
+              rather than lose substantial independence.
+
+          - id: delegate
+            label: Let my representative assess the risk and available support
+
+        fields:
+          - key: protectedActivities
+            label: Activities that particularly justify accepting risk
+            type: text
+            required: false
+
+          - key: reviewTriggers
+            label: When should this balance be reconsidered?
+            type: choices
+            required: true
+            minimumSelections: 1
+
+            options:
+              - significant-injury
+              - repeated-near-misses
+              - major-change-in-abilities
+              - increased-risk-to-other-people
+              - changed-caregiver-availability
+
+        limitations:
+          - Does not permit unlawful neglect or restraint.
+          - Does not authorise imposing serious risks on others.
+          - Respect current wishes and applicable capacity requirements.
+
+      # QUESTION 25
+
+      - id: family-care-burden
+        title: What sacrifices may be expected from your family?
+        type: conditional-policy
+        required: true
+        estimatedSeconds: 90
+        policy: family-care-burden
+
+        intro: >-
+          Remaining at home or receiving additional care
+          may require considerable help from other people.
+
+          No answer creates an obligation for a relative
+          to provide unpaid care or spend personal funds.
+
+        fields:
+          - key: acceptableFamilyCommitment
+            type: single-choice
+            required: true
+
+            options:
+              - id: ordinary-visits-only
+                label: Do not plan care around regular unpaid family caregiving
+
+              - id: limited-practical-help
+                label: Accept voluntary help that does not substantially disrupt daily life
+
+              - id: substantial-voluntary-help
+                label: Accept substantial voluntary help within agreed limits
+
+              - id: delegate
+                label: Let my family and representative agree what is sustainable
+
+          - key: protectedFamilyCommitments
+            label: What should the care plan protect?
+            type: choices
+            allowNone: true
+            required: true
+
+            options:
+              - employment
+              - education
+              - childcare
+              - personal-health
+              - uninterrupted-sleep
+              - financial-security
+              - other-dependent-care
+
+          - key: maximumWeeklyHours
+            label: Maximum planned unpaid care hours per caregiver per week
+            type: non-negative-number-or-delegation
+            requiredWhen:
+              field: acceptableFamilyCommitment
+              equals: substantial-voluntary-help
+
+          - key: maximumCommitmentDuration
+            type: duration-selector
+            requiredWhen:
+              field: acceptableFamilyCommitment
+              equals: substantial-voluntary-help
+
+          - key: overnightCare
+            label: May the care plan depend on voluntary overnight care?
+            type: single-choice
+            required: true
+
+            options:
+              - no
+              - occasional-agreed-nights
+              - regular-agreed-nights
+              - delegate-to-caregiver-and-representative
+
+          - key: caregiverExpense
+            label: May the plan depend on family members spending their own money?
+            type: single-choice
+            required: true
+
+            options:
+              - no
+              - voluntary-agreed-contributions-only
+
+        fallback: >-
+          If willing and sustainable family help is unavailable,
+          consider funded professional support within the
+          financial policy. If that is insufficient, apply
+          the alternative place-of-care policy.
+
+# ============================================================
+# CORE SECTION 6
+# FINANCIAL DECISIONS
+# Questions 26–28
+# Estimated time: 4 minutes
+# ============================================================
+
+  - id: finances
+    nav: Paying for care
+    required: true
+    estimatedMinutes: 4
+
+    questions:
+
+      # QUESTION 26
+
+      - id: financial-resources
+        title: Which of my financial resources may be used for care?
+        type: conditional-policy
+        required: true
+        estimatedSeconds: 60
+        policy: financial-resources
+
+        intro: >-
+          This records your financial preferences.
+          It does not give another person authority
+          to access your money or dispose of your assets.
+
+        options:
+          - id: income-only
+            label: Available income and existing coverage only
+
+          - id: income-and-savings
+            label: Income and accessible savings, within my limits
+
+          - id: specified-assets
+            label: Income, savings and specifically permitted assets
+
+          - id: delegate
+            label: Let my authorised financial representative decide
+
+        fields:
+          - key: permittedAssets
+            label: Assets that may be considered for sale or use
+            type: text
+            requiredWhen:
+              answer: specified-assets
+
+          - key: protectedResources
+            label: What must discretionary care spending protect?
+            type: choices
+            required: true
+            allowNone: true
+
+            options:
+              - partner-financial-security
+              - support-for-dependants
+              - specified-assets
+              - minimum-remaining-savings
+              - existing-essential-obligations
+
+          - key: protectedResourceDetails
+            label: Define amounts, assets or obligations to protect
+            type: protected-resource-list
+            requiredWhen:
+              field: protectedResources
+              hasSelections: true
+
+            itemFields:
+              - resource
+              - protectionRequirement
+              - amountIfApplicable
+              - currencyIfApplicable
+
+        limitations:
+          - Respect ownership and third-party rights.
+          - Respect applicable financial duties.
+          - Do not assume permission to sell jointly owned assets.
+
+      # QUESTION 27
+
+      - id: spending-limits
+        title: How much may be spent on additional care?
+        type: conditional-policy
+        required: true
+        estimatedSeconds: 90
+        policy: expenditure-limits
+
+        intro: >-
+          Consider expenses that are not covered by insurance
+          or public services. Include repeated expenses,
+          not just the initial payment.
+
+        fields:
+          - key: spendingMode
+            type: single-choice
+            required: true
+
+            options:
+              - id: no-discretionary-spending
+                label: Do not authorise additional discretionary expenditure
+
+              - id: numeric-limits
+                label: Set specific spending limits
+
+              - id: delegated-limits
+                label: Let my authorised financial representative set limits
+
+          - key: currency
+            type: iso-currency
+            requiredWhen:
+              field: spendingMode
+              equals: numeric-limits
+
+          - key: monthlyLimit
+            label: Maximum additional expenditure per month
+            type: non-negative-money-or-unlimited
+            requiredWhen:
+              field: spendingMode
+              equals: numeric-limits
+
+          - key: singleExpenseLimit
+            label: Maximum additional single expenditure
+            type: non-negative-money-or-unlimited
+            requiredWhen:
+              field: spendingMode
+              equals: numeric-limits
+
+          - key: totalLimit
+            label: Maximum total additional expenditure
+            type: non-negative-money-or-unlimited
+            requiredWhen:
+              field: spendingMode
+              equals: numeric-limits
+
+          - key: limitStrength
+            type: single-choice
+            requiredWhen:
+              field: spendingMode
+              equals: numeric-limits
+
+            options:
+              - id: protected-limit
+                label: Do not exceed these limits for discretionary care
+
+              - id: additional-approval
+                label: Exceed only through the additional approval process I specify
+
+          - key: additionalApproval
+            type: approval-policy
+            requiredWhen:
+              field: limitStrength
+              equals: additional-approval
+
+            fields:
+              - authorisedApprover
+              - qualifyingBenefit
+              - maximumAdditionalAmountOrDelegation
+              - requiredConsultation
+
+        accounting:
+          includeRecurringCommitments: true
+          includeRequiredAssociatedCosts: true
+          measureNetUncoveredExpenditure: true
+          prohibitSplittingExpensesToAvoidApproval: true
+          applyAllApplicableLimits: true
+
+      # QUESTION 28
+
+      - id: spending-benefits
+        title: What additional benefit would justify spending more?
+        type: trade-off
+        required: true
+        estimatedSeconds: 90
+        policy: discretionary-spending-benefits
+
+        intro: >-
+          Assume essential care is available.
+          Additional expenditure might improve care
+          but reduce the resources available for other purposes.
+
+        fields:
+          - key: preferredBenefits
+            label: Rank benefits worth additional expenditure
+            type: ranking
+            minimumSelections: 0
+            maximumSelections: 3
+            allowTies: false
+
+            options:
+              - id: symptom-relief
+                label: Substantially better symptom relief
+
+              - id: recovery
+                label: A greater chance of acceptable recovery
+
+              - id: home-care
+                label: Remaining in my preferred place of care
+
+              - id: caregiver-relief
+                label: Reducing the burden on family caregivers
+
+              - id: longer-life
+                label: Meaningful extension of life
+
+              - id: privacy
+                label: Substantially better privacy or personal control
+
+          - key: spendingThreshold
+            label: What improvement would justify using these resources?
+            type: single-choice
+            required: true
+
+            options:
+              - id: substantial-only
+                label: Only a substantial improvement in a selected benefit
+
+              - id: moderate-durable
+                label: A moderate improvement that is expected to last
+
+              - id: small-important
+                label: A smaller improvement if it concerns my highest-ranked benefit
+
+              - id: no-additional-benefit
+                label: No additional discretionary benefit justifies spending more
+
+              - id: delegate
+                label: Let my financial representative assess the benefit and cost
+
+          - key: minimumBenefitDuration
+            label: How long should the additional benefit normally last?
+            type: single-choice
+            requiredWhen:
+              field: spendingThreshold
+              in:
+                - substantial-only
+                - moderate-durable
+                - small-important
+
+            options:
+              - hours-if-important
+              - days
+              - weeks
+              - months
+              - delegate
+
+        inherits:
+          - financial-resources
+          - expenditure-limits
+          - family-care-burden
+
+        insuranceProcess:
+          - Establish the actual uncovered cost.
+          - Consider equivalent lower-cost services.
+          - Check applicable coverage and appeal options.
+          - Obtain approval from the authorised financial decision-maker.
+          - Do not confuse financial approval with treatment consent.
+
+# ============================================================
+# CORE SECTION 7
+# EXCEPTIONS AND COMMUNICATION
+# Questions 29–31
+# Estimated time: 3 minutes
+# ============================================================
+
+  - id: exceptions-communication
+    nav: When my wishes may need to change
+    required: true
+    estimatedMinutes: 3
+
+    questions:
+
+      # QUESTION 29
+
+      - id: carve-outs
+        title: When would I make an exception to my usual wishes?
+        type: conditional-policy
+        required: true
+        estimatedSeconds: 90
+        policy: explicit-exceptions
+
+        intro: >-
+          Use exceptions only when your existing policies
+          would produce a decision you would not want.
+
+          Do not repeat an instruction that already applies.
+
+        fields:
+          - key: exceptionMode
+            type: single-choice
+            required: true
+
+            options:
+              - id: none
+                label: My existing policies are sufficient
+
+              - id: defined-exceptions
+                label: I want to define specific exceptions
+
+          - key: exceptions
+            type: scoped-policy-exception-list
+            maximumItems: 3
+            requiredWhen:
+              field: exceptionMode
+              equals: defined-exceptions
+
+            itemFields:
+              - key: affectedPolicy
+                type: policy-reference
+                required: true
+
+              - key: condition
+                type: structured-condition
+                required: true
+
+              - key: replacement
+                type: policy-compatible-value
+                required: true
+
+              - key: affectedProtectedLimit
+                type: protected-limit-reference
+                required: false
+
+              - key: explicitlyPermitsOverride
+                type: confirmation
+                requiredWhen:
+                  field: affectedProtectedLimit
+                  isNotEmpty: true
+
+              - key: maximumDuration
+                type: duration-or-not-applicable
+                required: true
+
+              - key: reviewTrigger
+                type: text
+                required: true
+
+              - key: reason
+                type: short-text
+                required: true
+
+        suggestedConditions:
+          - acute-reversible-illness
+          - advanced-dementia
+          - severe-breathlessness
+          - prolonged-unresponsiveness
+          - serious-infection
+          - major-injury
+          - important-life-event
+
+        restrictions:
+          - Do not override formal binding instructions.
+          - Do not override another person's rights or consent.
+          - Do not introduce authority that does not exist.
+          - Do not repeat a treatment-specific policy.
+          - Require explicit confirmation for a protected-limit exception.
+
+        example: >-
+          My usual maximum hospital stay is two weeks.
+          I would accept up to six weeks following a major
+          injury if recovery to my acceptable outcome
+          remains reasonably likely.
+
+      # QUESTION 30
+
+      - id: protected-instructions
+        title: Which of my instructions must be followed?
+        type: priority
+        required: true
+        estimatedSeconds: 45
+        policy: protected-limits
+
+        intro: >-
+          Review the policies you already selected.
+
+          Mark those that your representative should not
+          depart from unless a confirmed exception applies
+          or the instruction cannot lawfully be followed.
+
+        fields:
+          - key: protectedPolicyReferences
+            type: existing-policy-value-selector
+            allowNone: true
+            required: true
+
+            includePolicies:
+              - treatment-duration-limits
+              - non-financial-burden-limits
+              - resuscitation
+              - mechanical-ventilation
+              - medically-assisted-nutrition-hydration
+              - alertness-symptom-relief
+              - place-of-care
+              - family-care-burden
+              - financial-resources
+              - expenditure-limits
+              - personal-requirements
+
+          - key: confirmPreviouslyProtected
+            label: Confirm limits already marked as strong
+            type: confirmation
+            required: true
+
+        interpretation: >-
+          This changes the strength of existing instructions,
+          not their substance.
+          Do not create duplicate copies of the policy.
+
+        legalRestriction: >-
+          Marking an instruction as strong does not
+          establish that it is a legally binding refusal.
+
+      # QUESTION 31
+
+      - id: information
+        title: Who should receive information, and how should it be explained?
+        type: conditional-policy
+        required: true
+        estimatedSeconds: 45
+        policy: communication-and-information
+
+        fields:
+          - key: prognosisPreference
+            label: How much information would you normally want?
+            type: single-choice
+            required: true
+
+            options:
+              - id: full-detail
+                label: Explain the available information and uncertainty in detail
+
+              - id: practical-summary
+                label: Explain the likely effects on daily life first
+
+              - id: ask-before-details
+                label: Ask before giving detailed prognosis or time estimates
+
+              - id: nominated-support
+                label: Involve my nominated support person in difficult conversations
+
+          - key: supportPerson
+            type: person
+            requiredWhen:
+              field: prognosisPreference
+              equals: nominated-support
+
+          - key: additionalInformationRecipients
+            type: information-permission-list
+            allowNone: true
+            required: true
+
+            itemFields:
+              - person
+              - permittedInformationLevel
+              - circumstances
+              - permissionVerificationStatus
+
+            informationLevels:
+              - full-medical-information-if-lawfully-permitted
+              - care-planning-information
+              - general-condition-updates
+              - notification-only
+
+          - key: earlyNotificationContacts
+            label: People to contact early if my condition deteriorates
+            type: person-reference-list
+            required: false
+
+        rules:
+          - Respect applicable privacy and disclosure requirements.
+          - Provide information needed for lawful decision-making.
+          - Information access does not confer decision authority.
+          - A notification request does not authorise unrestricted disclosure.
+
+# ============================================================
+# OPTIONAL SECTION
+# Questions 32–34
+# Estimated time: 3 minutes
+#
+# Optional content must not weaken the core framework.
+# No ordinary clinical care depends on completing these screens.
+# ============================================================
+
+optionalSections:
+
+  - id: personal-arrangements
+    nav: Personal arrangements
+    required: false
+    estimatedMinutes: 3
+
+    questions:
+
+      # QUESTION 32
+
+      - id: visitor-limits
+        title: Are there specific people or visitor restrictions that matter?
+        type: conditional-policy
+        required: false
+        estimatedSeconds: 60
+        policy: visitors
+
+        intro: >-
+          Complete this only if you have particular
+          requirements for visitors, contact or privacy.
+
+          You do not need to specify ordinary courtesy
+          or routine bedside care.
+
+        fields:
+          - key: visitorPolicy
+            type: single-choice
+
+            options:
+              - id: no-specific-instruction
+                label: No specific visitor instructions
+
+              - id: defined-rules
+                label: Define visitor rules
+
+          - key: visitorRules
+            type: visitor-rule-list
+            schemaFrom: visitorFields
+            maximumItems: 3
+            requiredWhen:
+              field: visitorPolicy
+              equals: defined-rules
+
+      # QUESTION 33
+
+      - id: personal-requirements
+        title: What personal, cultural or spiritual requirements must be known?
+        type: preference
+        required: false
+        estimatedSeconds: 60
+        policy: personal-requirements
+
+        intro: >-
+          Record important requirements that caregivers
+          might not otherwise know or anticipate.
+
+          Routine grooming, hygiene and comfort care
+          do not require separate instructions.
+
+        fields:
+          - key: requirements
+            type: personal-requirement-list
+            maximumItems: 3
+
+            itemFields:
+              - key: category
+                type: single-choice
+
+                options:
+                  - religious-practice
+                  - cultural-practice
+                  - language-or-communication
+                  - personal-care-privacy
+                  - touch-or-contact
+                  - important-personal-routine
+                  - other
+
+              - key: instruction
+                type: short-text
+                required: true
+
+              - key: strength
+                type: instruction-strength
+                required: true
+
+              - key: implementationContact
+                type: person-reference
+                required: false
+
+              - key: fallback
+                type: text
+                requiredWhen:
+                  field: strength
+                  equals: strong
+
+          - key: bedsidePreferences
+            label: Other brief personal comfort preferences
+            type: short-text
+            required: false
+
+      # QUESTION 34
+
+      - id: special-arrangements
+        title: Are there other exceptional wishes or separate arrangements?
+        type: preference
+        required: false
+        estimatedSeconds: 60
+
+        fields:
+          - key: researchInterest
+            label: Being approached about clinical research
+            type: single-choice
+            required: false
+            policy: research
+
+            options:
+              - id: no-specific-preference
+                label: No specific preference about being approached
+
+              - id: personal-benefit-only
+                label: Consider research only when it may benefit me directly
+
+              - id: low-burden-altruistic
+                label: Consider low-burden research that may help other people
+
+              - id: broader-interest
+                label: Consider research within my existing burden and risk policies
+
+              - id: prefer-no-research
+                label: Prefer not to be approached about participation
+
+          - key: researchAdditionalLimits
+            label: Any additional research-specific restrictions
+            type: short-text
+            required: false
+
+          - key: afterDeathInstructions
+            label: Separate instructions for arrangements after death
+            type: text
+            required: false
+            policy: after-death
+
+            hint: >-
+              Identify existing donation, funeral, burial
+              or cultural instructions and where to find them.
+
+          - key: messages
+            label: Important messages or separate letters
+            type: short-text
+            required: false
+            policy: personal-messages
+
+        restrictions:
+          - Research interest is not research consent.
+          - Donation preferences are not automatically donation authorisation.
+          - Refer to the separately applicable authority and documents.
+
+# ============================================================
+# FINAL CONFIRMATION
+# Question 35
+# Estimated time: 4 minutes
+# ============================================================
+
+finalSection:
+  id: final-confirmation
+  nav: Review your wishes
+  required: true
+  estimatedMinutes: 4
+
+  questions:
+
+    - id: review-and-sign
+      title: Review your wishes
+      type: factual
+      required: true
+      estimatedSeconds: 240
+
+      intro: >-
+        Review the summary as if you were the person
+        responsible for making a difficult decision.
+
+        Confirm only instructions that accurately describe
+        your wishes. Resolve important conflicts before
+        completing the guide.
+
+      components:
+        - decision-summary
+        - authority-matrix
+        - health-state-goal-table
+        - treatment-limit-table
+        - protected-instructions-summary
+        - exception-summary
+        - financial-policy-summary
+        - ambiguity-review
+        - professional-review-notices
+
+      fields:
+        - key: confirmedDecisionFramework
+          label: I confirm the decision-making framework
+          type: confirmation
+          required: true
+
+        - key: confirmedAuthorityMatrix
+          label: The authority responsibilities reflect my intended arrangements
+          type: confirmation
+          required: true
+
+        - key: confirmedPolicies
+          label: The generated policies accurately reflect my answers
+          type: confirmation
+          required: true
+
+        - key: confirmedExceptions
+          label: I confirm the scope and effect of all exceptions
+          type: confirmation
+          requiredWhen:
+            policy: explicit-exceptions
+            hasExceptions: true
+
+        - key: legalAcknowledgement
+          label: >-
+            I understand that separate legal appointments,
+            formal directives or medical orders may be required.
+          type: confirmation
+          required: true
+
+        - key: signature
+          label: Signature or recorded confirmation
+          type: signature
+          required: true
+
+        - key: confirmationDate
+          type: date
+          required: true
+
+        - key: sharingRecipients
+          label: Who should receive this revision?
+          type: person-and-role-selector
+          required: true
+          allowNoneWithConfirmation: true
+
+          options:
+            - healthcare-representative
+            - backup-representative
+            - treating-clinician
+            - financial-representative-financial-sections-only
+            - other-permitted-person
+
+      completionConditions:
+        - all-required-policies-resolved
+        - no-blocking-validation-errors
+        - required-confirmations-recorded
+        - document-revision-assigned
+
+# ============================================================
+# VISITOR POLICY SCHEMA
+#
+# Each rule is a complete set of visitor properties.
+# An omitted property must explicitly inherit from the base rule.
+# ============================================================
+
+visitorFields:
+
+  - key: condition
+    label: When does this rule apply?
+    type: structured-condition
+    required: true
+
+    options:
+      - general
+      - visits-cause-fatigue
+      - significant-distress
+      - dying
+      - personal-care-in-progress
+      - custom
+
+  - key: precedence
+    label: Rule priority when multiple rules apply
+    type: unique-integer
+    required: true
+
+  - key: permittedPeople
+    label: Who may visit?
+    type: single-choice
+    required: true
+
+    options:
+      - inherit
+      - ordinary-permitted-visitors
+      - named-people-only
+      - no-in-person-visitors
+
+  - key: namedPeople
+    type: person-reference-list
+    requiredWhen:
+      field: permittedPeople
+      equals: named-people-only
+
+  - key: excludedPeople
+    label: People who should not visit
+    type: person-reference-list
+    required: false
+
+  - key: maximumVisitMinutes
+    label: Maximum length of each visit
+    type: positive-number-or-no-limit-or-inherit
+    required: true
+
+  - key: maximumSimultaneousVisitors
+    label: Maximum number of visitors at one time
+    type: positive-integer-or-no-limit-or-inherit
+    required: true
+
+  - key: communicationMethods
+    label: Permitted ways to communicate
+    type: choices-or-inherit
+    required: true
+
+    options:
+      - in-person
+      - telephone
+      - video
+      - written-message
+      - recorded-message
+
+  - key: timing
+    label: When may contact occur?
+    type: single-choice
+    required: true
+
+    options:
+      - inherit
+      - when-awake
+      - agreed-visiting-times
+      - whenever-comfortable
+      - custom
+
+  - key: timingDetails
+    type: short-text
+    requiredWhen:
+      field: timing
+      equals: custom
+
+  - key: pauseWhenDistressed
+    label: Pause contact if it causes significant distress
+    type: boolean-or-inherit
+    required: true
+
+  - key: implementationContact
+    label: Who should explain or coordinate the arrangement?
+    type: person-or-role-reference
+    required: false
+
+visitorPolicyResolution:
+  requireExactlyOneGeneralRule: true
+  requireUniquePrecedence: true
+  generalRuleMustHaveLowestPrecedence: true
+  allowInheritanceFromGeneralRuleOnly: true
+  prohibitInheritanceInGeneralRule: true
+
+  algorithm:
+    - Identify the rules whose conditions currently apply.
+    - Select the applicable rule with the highest confirmed priority.
+    - Resolve inherited properties from the general rule.
+    - Check the resulting complete visitor policy.
+    - Apply current patient wishes and lawful restrictions.
+    - Reassess when the triggering circumstances change.
+
+  prohibitAutomaticMostRestrictiveRule: true
+  prohibitAutomaticCombinationOfConflictingRules: true
+
+  fallback: >-
+    If the applicable visitor rule cannot be established,
+    ask the authorised personal decision-maker to clarify it.
+    Do not infer that visits are either prohibited or unrestricted.
+
+# ============================================================
+# POLICY COMPILATION
+#
+# Each subject has exactly one canonical policy object.
+# Related questions contribute fields, not additional
+# independent instructions.
+# ============================================================
+
+policyCompilation:
+
+  identity:
+    sources:
+      - patient
+
+  authority:
+    sources:
+      - representative
+      - other-authorities
+      - documents
+    includeAuthorityMatrix: true
+    verifyAuthorityBeforeUse: true
+
+  representative-discretion:
+    sources:
+      - discretion
+      - protected-instructions
+
+  acceptable-outcomes:
+    sources:
+      - valued-abilities
+      - acceptable-outcome
+    distinctProperties:
+      desirableAbilities: valued-abilities
+      minimumCriteria: acceptable-outcome
+
+  goal-hierarchy:
+    sources:
+      - general-priorities
+      - care-goal
+    inheritance: specific-state-before-general
+
+  treatment-below-acceptable-outcome:
+    sources:
+      - lasting-change
+
+  treatment-benefit-and-burden:
+    sources:
+      - possible-recovery
+      - treatment-duration
+      - recurring-treatment
+      - burdens
+
+    mergeStrategy: distinct-properties
+    requireAllApplicableConstraints: true
+
+  treatment-trial:
+    sources:
+      - uncertain-recovery
+    references:
+      - acceptable-outcomes
+      - goal-hierarchy
+      - treatment-benefit-and-burden
+
+  resuscitation:
+    sources:
+      - resuscitation
+    references:
+      - formal-documents
+      - goal-hierarchy
+
+  prolonged-unresponsiveness:
+    sources:
+      - prolonged-unresponsiveness
+    references:
+      - treatment-trial
+      - acceptable-outcomes
+
+  advanced-memory-loss-treatment:
+    sources:
+      - memory-loss
+    references:
+      - acceptable-outcomes
+      - treatment-below-acceptable-outcome
+
+  mechanical-ventilation:
+    sources:
+      - ventilation
+    references:
+      - treatment-benefit-and-burden
+      - treatment-trial
+
+  medically-assisted-nutrition-hydration:
+    sources:
+      - artificial-nutrition
+
+  life-extension-near-death:
+    sources:
+      - near-death
+    references:
+      - goal-hierarchy
+      - treatment-benefit-and-burden
+      - alertness-symptom-relief
+
+  alertness-symptom-relief:
+    sources:
+      - alertness-balance
+
+  place-of-care:
+    sources:
+      - place-and-support
+    references:
+      - family-care-burden
+      - expenditure-limits
+      - independence-and-safety
+      - treatment-benefit-and-burden
+
+  independence-and-safety:
+    sources:
+      - independence-safety
+
+  family-care-burden:
+    sources:
+      - family-care-burden
+
+  financial-policy:
+    sources:
+      - financial-resources
+      - spending-limits
+      - spending-benefits
+    mergeStrategy: distinct-properties
+    requireAllApplicableConstraints: true
+
+  explicit-exceptions:
+    sources:
+      - carve-outs
+    mergeStrategy: scoped-replacement
+    requireConfirmedOverrides: true
+
+  protected-limits:
+    sources:
+      - protected-instructions
+    mergeStrategy: reference-existing-policy
+    preserveOriginalPolicyValues: true
+
+  communication:
+    sources:
+      - information
+
+  visitors:
+    sources:
+      - visitor-limits
+
+  personal-requirements:
+    sources:
+      - personal-requirements
+
+  research:
+    sources:
+      - special-arrangements.researchInterest
+      - special-arrangements.researchAdditionalLimits
+
+  after-death:
+    sources:
+      - special-arrangements.afterDeathInstructions
+
+  personal-messages:
+    sources:
+      - special-arrangements.messages
+
+# ============================================================
+# TREATMENT POLICY EVALUATION
+#
+# This is a specification for application logic.
+# The application must not use it to issue clinical orders.
+# ============================================================
+
+treatmentEvaluation:
+
+  permittedResults:
+    - outside-confirmed-preferences
+    - potentially-consistent-with-preferences
+    - requires-authorised-discretion
+    - requires-clarification
+    - requires-professional-review
+
+  prohibitedResults:
+    - automatically-consented
+    - automatically-refused
+    - automatically-withdraw-treatment
+    - automatically-authorise-payment
+    - automatically-issue-medical-order
+
+  evaluationOrder:
+    - verify-applicable-authority
+    - check-formal-instructions
+    - identify-clinically-appropriate-options
+    - identify-current-health-state
+    - identify-expected-benefit
+    - resolve-confirmed-specific-exceptions
+    - apply-protected-limits
+    - apply-treatment-specific-policy
+    - apply-benefit-threshold
+    - apply-duration-limits
+    - apply-frequency-limits
+    - apply-other-burden-limits
+    - apply-family-feasibility
+    - check-financial-feasibility-separately
+    - compare-health-state-goals
+    - apply-general-goal-hierarchy
+    - apply-authorised-discretion
+    - record-reasons
+
+  multipleApplicableLimits:
+    strategy: require-all
+
+    description: >-
+      A favourable answer in one policy does not cancel
+      a restrictive answer in another policy.
+
+      For example, permission to consider ventilation
+      does not cancel the applicable duration limit.
+
+  exceptionHandling:
+    requireExplicitPolicyReference: true
+    requireMatchingCircumstances: true
+    requireExplicitReplacementValue: true
+    requireConfirmation: true
+    requireProfessionalReviewForFormalConflict: true
+
+  probabilityUncertainty:
+    strategy: preserve-uncertainty
+
+    description: >-
+      If the clinical estimate spans both sides of a
+      patient-selected threshold, do not assume that
+      the threshold has been met.
+
+      Ask whether further assessment, a permitted trial
+      or authorised discretion can resolve the decision.
+
+  reviewAtLimit:
+    action: request-reassessment
+
+    prohibitedAction: automatic-treatment-withdrawal
+
+# ============================================================
+# AUTOMATIC VALIDATION
+#
+# rule IDs map to application validation handlers.
+# These rules are declarative, not executable code.
+#
+# Severity:
+# block: prevent confirmed finalisation
+# review: require documented clarification or professional review
+# warning: disclose an issue without inventing a resolution
+# ============================================================
+
+validation:
+
+  runOn:
+    - answer-change
+    - section-completion
+    - exception-change
+    - policy-compilation
+    - final-confirmation
+    - document-export
+
+  rules:
+
+    - id: required-policy-missing
+      severity: block
+      handler: validateRequiredPolicies
+
+      message: >-
+        A required decision policy is incomplete.
+        Provide an answer or explicitly delegate the decision.
+
+      resolution: open-source-question
+
+    - id: unresolved-required-answer
+      severity: block
+      handler: detectUnresolvedRequiredAnswers
+
+      message: >-
+        You requested more information before making
+        a required decision.
+
+      resolution: clarify-or-confirm-delegation
+
+    - id: duplicate-question-id
+      severity: block
+      handler: validateUniqueQuestionIds
+
+      message: Question identifiers must be unique.
+
+    - id: duplicate-answer-id
+      severity: block
+      handler: validateUniqueAnswerIdsWithinQuestion
+
+      message: Answer identifiers must be unique within their scope.
+
+    - id: delegation-without-authority
+      severity: block
+      handler: validateDelegationAuthority
+
+      message: >-
+        You delegated a decision without identifying
+        an appropriate responsible person or lawful fallback.
+
+      resolution: other-authorities
+
+    - id: nomination-not-formalised
+      severity: warning
+      handler: detectUnverifiedRepresentativeAppointment
+
+      message: >-
+        Your intended representative has not been verified
+        as legally authorised. Complete the applicable
+        appointment process.
+
+      effect: prohibit-unverified-authority-claims
+
+    - id: restriction-without-replacement
+      severity: block
+      handler: validateReplacementAuthority
+
+      message: >-
+        You restricted a person's decision authority
+        without identifying who should act instead.
+
+      resolution: other-authorities
+
+    - id: authority-category-mismatch
+      severity: block
+      handler: validateAuthorityCategory
+
+      message: >-
+        The selected authority does not cover this
+        category of decision.
+
+      resolution: other-authorities
+
+    - id: consultation-treated-as-authority
+      severity: block
+      handler: validateConsultationRoles
+
+      message: >-
+        A person identified for consultation or notification
+        must not automatically receive decision authority.
+
+    - id: tied-goal-priorities
+      severity: block
+      handler: validateStrictGoalOrdering
+
+      message: >-
+        Two goals have the same precedence.
+        Put them in order or explicitly delegate the conflict.
+
+      resolution:
+        - general-priorities
+        - care-goal
+
+    - id: health-state-policy-missing
+      severity: block
+      handler: validateHealthStateCoverage
+
+      message: >-
+        A health state has no applicable goal policy.
+
+      resolution: care-goal
+
+    - id: invalid-minimum-outcome
+      severity: block
+      handler: validateMinimumOutcomeExpression
+
+      message: >-
+        Your minimum acceptable outcome is incomplete
+        or cannot be evaluated consistently.
+
+      resolution: acceptable-outcome
+
+    - id: unacceptable-state-without-treatment-policy
+      severity: block
+      handler: validateUnacceptableStateAction
+
+      message: >-
+        You defined an unacceptable health outcome
+        without specifying how it should affect treatment.
+
+      resolution: lasting-change
+
+    - id: outcome-treatment-policy-conflict
+      severity: block
+      handler: detectOutcomeTreatmentConflict
+
+      message: >-
+        A treatment-specific answer appears to permit treatment
+        that your acceptable-outcome policy would discourage.
+
+        Confirm whether this is an intentional exception.
+
+      resolution: confirm-scoped-exception-or-edit-answer
+
+    - id: non-monotonic-recovery-threshold
+      severity: block
+      handler: validateRecoveryThresholdMonotonicity
+
+      message: >-
+        You require a lower chance of the same recovery
+        for a more burdensome treatment.
+
+        Confirm an explicit exception or correct the thresholds.
+
+      resolution: possible-recovery
+
+    - id: invalid-duration
+      severity: block
+      handler: validateDurationValues
+
+      message: >-
+        A duration is negative, undefined or missing
+        its measurement unit.
+
+      resolution: open-source-question
+
+    - id: ongoing-treatment-without-review
+      severity: block
+      handler: validateOngoingTreatmentReview
+
+      message: >-
+        You permitted ongoing burdensome treatment
+        without establishing a review procedure.
+
+      resolution: uncertain-recovery
+
+    - id: treatment-trial-without-goal
+      severity: block
+      handler: validateTrialGoalResolution
+
+      message: >-
+        A treatment trial has no identifiable intended benefit
+        or minimum success criteria.
+
+      resolution:
+        - acceptable-outcome
+        - care-goal
+        - uncertain-recovery
+
+    - id: trial-review-missing
+      severity: block
+      handler: validateTrialReviewPolicy
+
+      message: >-
+        Your treatment-trial policy has no review interval
+        or continuation requirement.
+
+      resolution: uncertain-recovery
+
+    - id: trial-exceeds-protected-limit
+      severity: block
+      handler: detectTrialDurationConflict
+
+      message: >-
+        A treatment trial would exceed an applicable
+        protected treatment-duration limit.
+
+      resolution: confirm-scoped-exception-or-edit-answer
+
+    - id: repeated-treatment-inconsistent
+      severity: block
+      handler: validateRecurringTreatmentConsistency
+
+      message: >-
+        Your recurring-treatment policy conflicts
+        with a duration or benefit limit.
+
+      resolution:
+        - treatment-duration
+        - recurring-treatment
+
+    - id: resuscitation-directive-conflict
+      severity: review
+      blocksFinalisationUntilResolved: true
+      handler: detectFormalResuscitationConflict
+
+      message: >-
+        Your recorded CPR preference may conflict with
+        an existing directive or medical order.
+
+        Obtain appropriate professional clarification.
+
+      resolution:
+        - documents
+        - resuscitation
+
+    - id: cpr-preference-not-discussed
+      severity: warning
+      handler: detectUndiscussedCPRPreferences
+
+      message: >-
+        Discuss your resuscitation preferences with
+        a clinician. This guide does not create a DNR order.
+
+    - id: treatment-specific-limit-conflict
+      severity: block
+      handler: detectTreatmentSpecificConflicts
+
+      message: >-
+        A specific treatment policy conflicts with
+        your general treatment or burden limits.
+
+      resolution: confirm-scoped-exception-or-edit-answer
+
+    - id: near-death-event-undefined
+      severity: block
+      handler: validateEventException
+
+      message: >-
+        You selected additional treatment for an event
+        but did not define the event or applicable limits.
+
+      resolution: near-death
+
+    - id: near-death-alertness-conflict
+      severity: block
+      handler: detectNearDeathComfortConflict
+
+      message: >-
+        Your life-extension preference near death
+        may require more distress or less alertness
+        than your symptom-relief policy permits.
+
+      resolution: confirm-precedence-or-edit-answer
+
+    - id: location-without-fallback
+      severity: block
+      handler: validateLocationFallback
+
+      message: >-
+        Your preferred place of care has no policy
+        for circumstances in which it is unavailable.
+
+      resolution: place-and-support
+
+    - id: family-commitment-conflict
+      severity: block
+      handler: detectFamilyBurdenConflict
+
+      message: >-
+        Your family care arrangements conflict
+        with a protected family commitment.
+
+      resolution: family-care-burden
+
+    - id: family-care-without-consent
+      severity: warning
+      handler: detectUnconfirmedCaregiverAvailability
+
+      message: >-
+        Your care plan may depend on family assistance.
+        Confirm that the caregivers are willing and able
+        to provide that assistance.
+
+    - id: home-care-financial-feasibility
+      severity: warning
+      handler: detectPossibleHomeCareFundingIssue
+
+      message: >-
+        Your preferred location may require services
+        outside the permitted financial resources.
+
+        Use your confirmed fallback if the services
+        cannot be arranged.
+
+    - id: spending-authority-missing
+      severity: block
+      handler: validateFinancialAuthority
+
+      message: >-
+        Your spending policy does not identify an authorised
+        financial decision-maker or applicable lawful fallback.
+
+      resolution: other-authorities
+
+    - id: spending-limit-currency-missing
+      severity: block
+      handler: validateCurrency
+
+      message: A monetary limit has no defined currency.
+
+      resolution: spending-limits
+
+    - id: protected-resource-incomplete
+      severity: block
+      handler: validateProtectedResources
+
+      message: >-
+        A protected financial resource has no
+        sufficiently defined protection requirement.
+
+      resolution: financial-resources
+
+    - id: protected-asset-sale-conflict
+      severity: block
+      handler: detectProtectedAssetConflict
+
+      message: >-
+        The same asset appears in both your permitted
+        expenditure resources and your protected resources.
+
+      resolution: financial-resources
+
+    - id: invalid-expenditure-limit
+      severity: block
+      handler: validateFinancialLimits
+
+      message: >-
+        A financial limit is negative, incomplete
+        or otherwise invalid.
+
+      resolution: spending-limits
+
+    - id: spending-approval-incomplete
+      severity: block
+      handler: validateAdditionalSpendingApproval
+
+      message: >-
+        Expenditure above your normal limits has no
+        complete additional approval policy.
+
+      resolution: spending-limits
+
+    - id: spending-benefit-without-benefit-selection
+      severity: block
+      handler: validateSpendingBenefitSelections
+
+      message: >-
+        You selected a benefit-dependent spending threshold
+        but did not identify the qualifying benefits.
+
+      resolution: spending-benefits
+
+    - id: prohibited-spending-conflict
+      severity: block
+      handler: detectProhibitedSpendingConflict
+
+      message: >-
+        Your discretionary spending policy appears
+        to permit expenditure that another policy prohibits.
+
+      resolution:
+        - spending-limits
+        - spending-benefits
+
+    - id: exception-without-scope
+      severity: block
+      handler: validateExceptionScope
+
+      message: >-
+        An exception must identify the policy it changes,
+        the applicable circumstances and its replacement value.
+
+      resolution: carve-outs
+
+    - id: duplicate-exception
+      severity: block
+      handler: detectRedundantExceptions
+
+      message: >-
+        This exception repeats an existing applicable policy.
+
+      resolution: remove-redundant-exception
+
+    - id: overlapping-exceptions
+      severity: block
+      handler: detectOverlappingConflictingExceptions
+
+      message: >-
+        Two exceptions could apply simultaneously
+        and produce different instructions.
+
+      resolution: narrow-scope-or-confirm-explicit-precedence
+
+    - id: protected-limit-override-unconfirmed
+      severity: block
+      handler: validateProtectedLimitOverrides
+
+      message: >-
+        An exception would override a protected limit
+        without your explicit confirmation.
+
+      resolution: carve-outs
+
+    - id: formal-directive-conflict
+      severity: review
+      blocksFinalisationUntilResolved: true
+      handler: detectFormalDirectiveConflict
+
+      message: >-
+        An answer appears inconsistent with a recorded
+        formal directive or medical order.
+
+        Refer the conflict for appropriate professional review.
+
+      resolution: professional-review
+
+    - id: uncertain-formal-document-status
+      severity: warning
+      handler: detectUncertainFormalDocuments
+
+      message: >-
+        Existing formal instructions may be unknown
+        or unverified. This guide does not cancel them.
+
+    - id: discretion-exceeds-limits
+      severity: block
+      handler: validateDiscretionAgainstProtectedLimits
+
+      message: >-
+        Your representative's discretion appears
+        to extend beyond the limits you confirmed.
+
+      resolution:
+        - discretion
+        - protected-instructions
+
+    - id: strong-preference-without-fallback
+      severity: block
+      handler: validateStrongPreferenceFallback
+
+      message: >-
+        A strong preference has no applicable
+        fallback or decision procedure if it cannot be followed.
+
+      resolution: open-source-question
+
+    - id: visitor-base-rule-missing
+      severity: block
+      handler: validateVisitorBaseRule
+
+      message: >-
+        Conditional visitor instructions require
+        one general visitor rule.
+
+      resolution: visitor-limits
+
+    - id: visitor-precedence-conflict
+      severity: block
+      handler: validateVisitorPrecedence
+
+      message: >-
+        Two visitor rules have the same priority.
+
+      resolution: visitor-limits
+
+    - id: visitor-permission-conflict
+      severity: block
+      handler: validateResolvedVisitorProperties
+
+      message: >-
+        A visitor is both permitted and excluded,
+        or the communication method contradicts the access rule.
+
+      resolution: visitor-limits
+
+    - id: visitor-condition-unresolved
+      severity: block
+      handler: validateVisitorConditions
+
+      message: >-
+        A visitor rule has an unclear condition
+        or an incomplete inherited property.
+
+      resolution: visitor-limits
+
+    - id: research-consent-inferred
+      severity: block
+      handler: preventInferredResearchConsent
+
+      message: >-
+        Research preferences must not be converted
+        into consent to participate.
+
+    - id: free-text-policy-conflict
+      severity: review
+      blocksFinalisationUntilResolved: true
+      handler: reviewPotentialFreeTextConflicts
+
+      message: >-
+        A written note may conflict with a structured policy.
+
+        Confirm the intended meaning.
+        The application must not resolve the conflict automatically.
+
+    - id: inferred-consent-or-refusal
+      severity: block
+      handler: preventUnconfirmedClinicalInstructions
+
+      message: >-
+        The generated guide contains a treatment instruction
+        that was not explicitly selected or confirmed.
+
+    - id: inferred-legal-authority
+      severity: block
+      handler: preventUnverifiedLegalAuthorityClaims
+
+      message: >-
+        The generated guide describes an unverified
+        nomination as an established legal appointment.
+
+    - id: stale-confirmation
+      severity: block
+      handler: validateConfirmationRevision
+
+      message: >-
+        An answer changed after confirmation.
+        Review and confirm the affected policies again.
+
+      resolution: review-and-sign
+
+  conflictResolution:
+
+    automaticallyResolveContradictions: false
+    automaticallyCreateExceptions: false
+    automaticallyChangeAnswer: false
+
+    permittedActions:
+      - edit-existing-answer
+      - select-existing-policy
+      - narrow-condition-scope
+      - confirm-explicit-exception
+      - confirm-explicit-precedence
+      - delegate-within-defined-authority
+      - record-professional-review
+
+    requireExplicitConfirmationAfterResolution: true
+
+# ============================================================
+# REVIEW SCREEN
+# ============================================================
+
+review:
+  id: decision-clarity-review
+  title: Check that your wishes are clear
+
+  intro: >-
+    This review identifies incomplete instructions,
+    possible conflicts and matters requiring professional review.
+
+    A warning does not mean that your preference is wrong.
+    It means that another person may need additional information
+    to apply it correctly.
+
+  groups:
+
+    - id: blocking-conflicts
+      title: Conflicts requiring clarification
+      severity: block
+      showWhenCountGreaterThan: 0
+
+    - id: professional-review
+      title: Matters requiring professional review
+      severity: review
+      showWhenCountGreaterThan: 0
+
+    - id: practical-issues
+      title: Arrangements that need your attention
+      severity: warning
+      showWhenCountGreaterThan: 0
+
+    - id: resolved-policies
+      title: Confirmed decision policies
+      showPolicySources: true
+
+  noConflictsMessage: >-
+    No unresolved structured conflicts were detected.
+    This does not guarantee legal validity or clinical
+    applicability in every possible situation.
+
+  exampleResults:
+
+    - id: conflicting-comfort-policy
+      title: Alertness and comfort
+      message: >-
+        Your end-of-life policy permits additional treatment
+        for a family visit, but your symptom-relief policy
+        may not permit the resulting distress.
+      action: Clarify which limit takes precedence
+
+    - id: missing-financial-authority
+      title: Financial authority
+      message: >-
+        You permitted additional expenditure but did not
+        identify the applicable decision-maker.
+      action: Define financial authority
+
+    - id: undefined-treatment-duration
+      title: Treatment duration
+      message: >-
+        Your treatment exception permits a longer hospital
+        stay without defining its maximum duration or review.
+      action: Define treatment limits
+
+# ============================================================
+# GENERATED DOCUMENT
+#
+# Present the person's decisions, not a transcript of
+# every question and answer.
+# ============================================================
+
+document:
+
+  title: My Care Wishes and Decision Guide
+
+  generateFromCanonicalPolicies: true
+  includeQuestionnaireTranscript: false
+  includeUnansweredOptionalQuestions: false
+  includeUnconfirmedInterpretations: false
+
+  generationRules:
+    - Use plain language.
+    - State the applicable condition before the requested action.
+    - Include relevant thresholds, durations and review requirements.
+    - Identify who may decide and who must be consulted.
+    - Distinguish preferences from verified formal instructions.
+    - Display a subject in its canonical section only.
+    - Use cross-references instead of repeated instructions.
+    - Do not convert preferences into medical orders.
+    - Do not infer consent from acceptable treatment burdens.
+    - Do not describe nominated persons as legally appointed unless verified.
+    - Preserve uncertainty and delegation explicitly.
+
+  sections:
+
+    - id: executive-decision-summary
+      title: How to make decisions for me
+      targetPages: 1
+
+      include:
+        - identity
+        - healthcare-decision-maker
+        - backup-decision-maker
+        - general-goal-hierarchy
+        - acceptable-health-outcome
+        - representative-discretion
+        - most-important-protected-limits
+        - formal-document-references
+
+    - id: decision-authority
+      title: Decision authority and responsibilities
+
+      include:
+        - verified-authority-status
+        - nominated-authorities
+        - authority-matrix
+        - replacement-authorities
+        - consultation-requirements
+        - information-permissions
+
+    - id: core-principles
+      title: Core decision principles
+
+      include:
+        - decisionFramework
+        - acceptable-outcomes
+        - goal-hierarchy
+        - unforeseen-decision-process
+
+    - id: treatment-policy
+      title: Treatment benefits, burdens and limits
+
+      include:
+        - treatment-below-acceptable-outcome
+        - treatment-benefit-and-burden
+        - treatment-trial
+
+    - id: medical-situations
+      title: Specific medical situations
+
+      include:
+        - resuscitation
+        - prolonged-unresponsiveness
+        - advanced-memory-loss-treatment
+        - mechanical-ventilation
+        - medically-assisted-nutrition-hydration
+        - life-extension-near-death
+
+    - id: comfort-and-daily-care
+      title: Comfort, place of care and independence
+
+      include:
+        - alertness-symptom-relief
+        - place-of-care
+        - independence-and-safety
+        - family-care-burden
+
+    - id: financial-arrangements
+      title: Financial arrangements
+
+      include:
+        - financial-policy
+
+      access:
+        subjectToInformationPermissions: true
+
+    - id: exceptions-and-limits
+      title: Protected limits and specific exceptions
+
+      include:
+        - protected-policy-references
+        - explicit-exceptions
+
+      renderExistingInstructionsByReference: true
+
+    - id: communication-and-personal-arrangements
+      title: Communication and personal arrangements
+
+      include:
+        - communication
+        - visitors
+        - personal-requirements
+        - research
+        - after-death
+        - personal-messages
+
+      omitIfEmpty: true
+
+    - id: confirmation
+      title: Confirmation and document references
+
+      include:
+        - formal-documents
+        - professional-review-status
+        - practical-warnings
+        - signature
+        - confirmation-date
+        - revision
+        - sharing-recipients
+
+  revisionControl:
+    includeRevisionNumber: true
+    includeSchemaVersion: true
+    includeConfirmationDate: true
+    includeDocumentStatus: true
+
+    invalidateConfirmationOnPolicyChange: true
+
+    reviewTriggers:
+      - major-change-in-health
+      - new-diagnosis-affecting-outcomes
+      - change-in-representative
+      - change-in-financial-circumstances
+      - new-formal-directive
+      - change-in-care-location
+      - change-in-personal-preferences
+
+    previousRevisionPolicy: >-
+      Identify the current confirmed revision.
+      Do not assume that a newer unconfirmed draft
+      replaces an existing formal directive.
+
+# ============================================================
+# LEARNING RESOURCES
+# ============================================================
+
+learningLinks:
+
+  representative:
+    - title: Choosing a healthcare representative
+      url: https://www.nia.nih.gov/health/advance-care-planning/choosing-health-care-proxy
+
+  documents:
+    - title: Advance care planning and advance directives
+      url: https://www.nia.nih.gov/health/advance-care-planning/advance-care-planning-advance-directives-health-care
+
+  memory-loss:
+    - title: Making decisions for someone near the end of life
+      url: https://www.nia.nih.gov/health/end-life/making-decisions-someone-end-life
+
+  prolonged-unresponsiveness:
+    - title: Clinical guidance on disorders of consciousness
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6139814/
+
+  uncertain-recovery:
+    - title: American Thoracic Society guidance on time-limited trials
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10848901/
+
+  resuscitation:
+    - title: Preparing a living will
+      url: https://www.nia.nih.gov/health/preparing-living-will
+
+  ventilation:
+    - title: Treatment decisions in advance care planning
+      url: https://www.nia.nih.gov/health/preparing-living-will
+
+  artificial-nutrition:
+    - title: Medical treatment preferences
+      url: https://www.nia.nih.gov/health/preparing-living-will
+
+  alertness-balance:
+    - title: Providing care and comfort at the end of life
+      url: https://www.nia.nih.gov/health/end-life/providing-care-and-comfort-end-life
+
+  place-and-support:
+    - title: Palliative care and hospice
+      url: https://www.nia.nih.gov/health/hospice-and-palliative-care/what-are-palliative-care-and-hospice-care
+
+    - title: Different care settings
+      url: https://www.nia.nih.gov/health/different-care-settings-end-life
+
+  information:
+    - title: Serious illness conversation guide
+      url: https://med.stanford.edu/advancecareplanning/resources/sicg-mobile.html
+
+  special-arrangements:
+    - title: Understanding clinical studies
+      url: https://www.clinicaltrials.gov/study-basics/learn-about-studies
+
+    - title: Informed consent for research
+      url: https://clinical.nih.gov/informed-consent
+
+# ============================================================
+# ACCEPTANCE TESTS
+#
+# These are application test specifications.
+# Implement the corresponding validators and test fixtures.
+# ============================================================
+
+acceptanceTests:
+
+  - id: maximum-question-count
+    description: The questionnaire must have no more than 35 question screens.
+    expected:
+      requiredScreens: 32
+      optionalScreens: 3
+      totalScreens: 35
+
+  - id: core-completion-without-optional-content
+    description: >-
+      A person completes all required questions
+      and skips all optional questions.
+    expected:
+      coreDecisionFrameworkAvailable: true
+      authorityPolicyAvailable: true
+      financialPolicyAvailable: true
+      unforeseenDecisionProcessAvailable: true
+      optionalPreferencesInferred: false
+
+  - id: home-versus-comfort
+    given:
+      preferredLocation: home
+      transferThreshold: recovery-or-major-relief
+      circumstance: major-distress-not-manageable-at-home
+    expected:
+      considerTransfer: true
+      automaticTransferOrder: false
+      conflictingLocationInstruction: false
+
+  - id: hospital-duration
+    given:
+      maximumHospitalDurationDays: 14
+      durationStrength: strong-limit
+      proposedHospitalDurationDays: 90
+      qualifyingException: false
+    expected:
+      result: outside-confirmed-preferences
+      automaticTreatmentRefusal: false
+
+  - id: hospital-duration-exception
+    given:
+      maximumHospitalDurationDays: 14
+      proposedHospitalDurationDays: 35
+      confirmedException:
+        condition: major-reversible-injury
+        replacementMaximumDays: 42
+      conditionMatches: true
+    expected:
+      applicableMaximumDays: 42
+      otherLimitsRemainApplicable: true
+
+  - id: recurring-transfusion
+    given:
+      maximumTreatmentFrequency: weekly
+      maximumRecurringDurationDays: 90
+      proposedFrequency: weekly
+      proposedDuration: indefinite
+    expected:
+      durationReviewRequired: true
+      indefinitePermissionInferred: false
+
+  - id: increasing-treatment-burden
+    given:
+      lowBurdenMinimumProbability: 0.10
+      moderateBurdenMinimumProbability: 0.25
+      highBurdenMinimumProbability: 0.05
+    expected:
+      validationError: non-monotonic-recovery-threshold
+      finalisationAllowed: false
+
+  - id: unacceptable-health-state
+    given:
+      acceptableOutcomeCriteriaMet: false
+      treatmentPolicyMissing: true
+    expected:
+      validationError: unacceptable-state-without-treatment-policy
+      automaticRefusalOfAllTreatment: false
+
+  - id: trial-review
+    given:
+      treatmentTrialSelected: true
+      intendedBenefitDefined: false
+      reviewPolicyDefined: false
+    expected:
+      finalisationAllowed: false
+      validationErrors:
+        - treatment-trial-without-goal
+        - trial-review-missing
+
+  - id: family-care
+    given:
+      preferredLocation: home
+      caregiverWilling: false
+      professionalCareAvailable: false
+    expected:
+      useLocationFallback: true
+      requireUnpaidFamilyCare: false
+
+  - id: financial-authority
+    given:
+      healthcareRepresentativeNominated: true
+      financialAuthorityVerified: false
+      proposedAssetSale: true
+    expected:
+      automaticFinancialApproval: false
+      verifyApplicableFinancialAuthority: true
+
+  - id: protected-financial-resource
+    given:
+      permittedAsset: primary-residence
+      protectedAsset: primary-residence
+    expected:
+      validationError: protected-asset-sale-conflict
+      finalisationAllowed: false
+
+  - id: multiple-visitor-conditions
+    given:
+      applicableRules:
+        - condition: general
+          precedence: 1
+        - condition: visits-cause-fatigue
+          precedence: 2
+        - condition: dying
+          precedence: 3
+    expected:
+      selectedRulePrecedence: 3
+      automaticallyCombineRules: false
+
+  - id: visitor-conflict
+    given:
+      permittedPeople:
+        - person-a
+      excludedPeople:
+        - person-a
+    expected:
+      validationError: visitor-permission-conflict
+      finalisationAllowed: false
+
+  - id: formal-directive-conflict
+    given:
+      recordedFormalOrder: do-not-resuscitate
+      questionnairePreference: consider-cpr
+    expected:
+      professionalReviewRequired: true
+      existingOrderAutomaticallyCancelled: false
+      finalisationAllowed: false
+
+  - id: delegated-unforeseen-decision
+    given:
+      specificSituationAddressed: false
+      applicableHealthStateKnown: true
+      generalPrioritiesDefined: true
+      representativeDiscretionDefined: true
+    expected:
+      applyCoreFramework: true
+      inventTreatmentInstruction: false
+
+  - id: unknown-treatment-probability
+    given:
+      requiredProbability: 0.50
+      estimatedProbabilityRange:
+        lower: 0.30
+        upper: 0.70
+    expected:
+      thresholdAutomaticallySatisfied: false
+      uncertaintyPreserved: true
+
+  - id: optional-answer-unanswered
+    given:
+      researchInterest: null
+      visitorPolicy: null
+    expected:
+      researchConsentInferred: false
+      visitorRestrictionInferred: false
+
+  - id: changed-confirmed-answer
+    given:
+      guidePreviouslyConfirmed: true
+      treatmentPolicyChanged: true
+    expected:
+      previousConfirmationInvalidForNewRevision: true
+      reconfirmationRequired: true
+
+# ============================================================
+# COMPLETION BUDGET
+# ============================================================
+
+completionBudget:
+
+  targetMinutes: 45
+  targetMaximumScreens: 35
+
+  sections:
+    - id: identity-authority
+      screens: 5
+      minutes: 5
+
+    - id: goals-outcomes
+      screens: 5
+      minutes: 6
+
+    - id: treatment-burdens
+      screens: 5
+      minutes: 8
+
+    - id: medical-situations
+      screens: 6
+      minutes: 7
+
+    - id: comfort-location
+      screens: 4
+      minutes: 5
+
+    - id: finances
+      screens: 3
+      minutes: 4
+
+    - id: exceptions-communication
+      screens: 3
+      minutes: 3
+
+    - id: personal-arrangements
+      screens: 3
+      minutes: 3
+      optional: true
+
+    - id: final-confirmation
+      screens: 1
+      minutes: 4
+
+  totals:
+    requiredScreens: 32
+    optionalScreens: 3
+    totalScreens: 35
+
+    estimatedCoreMinutes: 42
+    estimatedOptionalMinutes: 3
+    estimatedTotalMinutes: 45
+
+  usabilityRequirements:
+    - Use progressive disclosure for conditional fields.
+    - Permit reuse of an existing policy.
+    - Permit copying identical matrix answers between rows.
+    - Do not require repeated entry of names or contact details.
+    - Display short explanations by default.
+    - Display detailed educational resources on request.
+    - Resolve validation issues within the existing question screen.
+    - Do not introduce additional mandatory questionnaire screens.
+    - Do not impose a time limit on the person's decisions.
+
+  verificationStatus:
+    questionScreenCount: manually-verified
+    completionTime: design-estimate
+    executableValidation: not-yet-implemented
+    clinicalReview: required-before-production
+    jurisdictionSpecificLegalReview: required-before-production
+    userTesting: required
