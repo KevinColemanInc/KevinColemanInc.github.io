@@ -32,6 +32,8 @@ h1 { font-size: clamp(3rem, 8vw, 5.5rem); margin: .25rem 0 .65rem; letter-spacin
 .step-description { color: var(--muted); margin: 0 0 1.5rem; }
 .fields { display: grid; gap: 1rem; }
 .field { display: grid; gap: .35rem; min-width: 0; }
+.decision-help p { margin: 0; }
+.decision-help ul { margin: .5rem 0; padding-left: 1.3rem; }
 .field label, legend { font-weight: 650; }
 .hint { font-size: .86rem; color: var(--muted); }
 input:not([type=checkbox],[type=radio]), select, textarea {
@@ -290,4 +292,30 @@ input, button, textarea, summary, a { scroll-margin-block: .6rem; }
   @container (width < 18rem) {
     #worksheet:not(.reviewing) .actions { position: static; }
   }
+}
+
+.chance-example {
+  margin: 1rem 0;
+  padding: .8rem 1rem;
+  background: var(--soft);
+  border-radius: .6rem;
+  font-size: 1rem;
+}
+.chance-example summary { cursor: pointer; color: var(--deep); font-weight: 650; }
+.chance-chart { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.chance-grid { display: grid; grid-template-columns: repeat(10, .65rem); gap: .2rem; }
+.chance-grid span, .chance-key p::before {
+  display: inline-block;
+  width: .75rem;
+  height: .75rem;
+  border: 2px solid var(--muted);
+  border-radius: 50%;
+}
+.chance-key { flex: 1 1 7rem; }
+.chance-key p { margin: .4rem 0; padding-left: 1.25rem; text-indent: -1.25rem; }
+.chance-grid span { width: .65rem; height: .65rem; }
+.chance-key p::before { content: ""; margin-right: .5rem; }
+.chance-grid .filled, .chance-key .filled::before { background: var(--green); border-color: var(--green); }
+@media (forced-colors: active) {
+  .chance-grid .filled, .chance-key .filled::before { border-width: .375rem; }
 }

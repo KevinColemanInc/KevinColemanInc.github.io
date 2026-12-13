@@ -54,7 +54,8 @@ function button(label, run, className = "secondary") {
 function changeAnswer() {
   draft.confirmedRevision = null;
   if (current() !== finalQuestion) {
-    delete draft.answers[finalQuestion.id];
+    const review = draft.answers[finalQuestion.id];
+    if (review) draft.answers[finalQuestion.id] = { sharing: review.sharing };
     draft.typed = draft.uploadedSignature = "";
     draft.strokes = [];
   }
@@ -123,6 +124,19 @@ function renderField(field, values, prefix) {
   if (prefix === "patient" && key === "fullName") control.autocomplete = "name";
   if (key === "dateOfBirth") control.autocomplete = "bday";
   if (type === "date") control.max = localDate();
+  if (key === "guidance") {
+    const help = node("div", "", "decision-help");
+    help.id = id + "-help";
+    const ideas = node("ul");
+    ideas.append(
+      node("li", "What matters most to you in this situation?"),
+      node("li", "Is there an outcome you’d want to avoid?"),
+      node("li", "Who would you like them to talk to before deciding?")
+    );
+    help.append(node("p", "This guide helps your representative understand what you’d want if you couldn’t speak for yourself. A few words can help them decide without having to guess."), ideas);
+    wrapper.append(help);
+    control.setAttribute("aria-describedby", help.id);
+  }
   const inputLabel = node("label", caption);
   inputLabel.htmlFor = id;
   if (confirmation) {
@@ -504,6 +518,24 @@ function earlierDraft() {
   return details;
 }
 
+function chanceExample(percent) {
+  const example = node("details", "", "chance-example");
+  const grid = node("div", "", "chance-grid");
+  grid.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 100; i++) {
+    grid.append(node("span", "", i < percent ? "filled" : ""));
+  }
+  const key = node("div", "", "chance-key");
+  key.append(node("p", percent + " recover.", "filled"),
+    node("p", (100 - percent) + " don’t recover."));
+  const chart = node("div", "", "chance-chart");
+  chart.append(grid, key);
+  example.append(node("summary", "What does a " + percent + "% chance mean?"),
+    node("p", "Imagine 100 people. Each dot is one person."),
+    chart, node("small", "Illustration only. Your own chances may differ.", "hint"));
+  return example;
+}
+
 function render(focus = false) {
   const step = current();
   $("#welcome").hidden = Boolean(step);
@@ -533,6 +565,7 @@ function render(focus = false) {
   number.id = "step-number";
   content.replaceChildren(number, meter, title);
   if (step.intro) content.append(node("p", step.intro, "step-description"));
+  if (step.chanceExample) content.append(chanceExample(step.chanceExample));
   if (step.id === "topics") {
     for (const topic of topics) {
       const link = button(topic.title, () => goTo(topic.id), "topic");
@@ -540,7 +573,7 @@ function render(focus = false) {
       content.append(link);
     }
   }
-  if (optional && ["ventilation", "artificial-nutrition", "prolonged-unresponsiveness", "recurring-treatment"].includes(step.id)) {
+  if (optional && ["stalled-treatment", "ventilation", "artificial-nutrition", "prolonged-unresponsiveness", "recurring-treatment"].includes(step.id)) {
     const trial = byId["uncertain-recovery"];
     if (hasAnswers(trial, draft.answers[trial.id])) content.append(summaryRow(trial, false));
   }
@@ -592,6 +625,7 @@ const headings = {
   representative: "Who to call", "acceptable-outcome": "Recovery", "place-and-support": "Place of care",
 };
 const shortLabels = {
+  guidance: "Guidance for my representative",
   dateOfBirth: "Born", phone: "Contact", changes: "Priority changes", finalDays: "Final days", change: "Final days", review: "Review",
   progress: "Progress to look for", move: "Reasons to move", limits: "Firm instructions", limit: "Firm limits",
   alternate: "Backup", notify: "Call promptly", recipients: "May receive information",
@@ -604,11 +638,15 @@ function summaryRow(q, edit) {
   const heading = headings[q.id] ?? (topics.includes(q) ? q.title : q.fields[0].label);
   row.append(node("strong", heading));
   const body = node("div");
+  if (q.fields[0].options && !topics.includes(q) && present(values.answer)) body.append(node("b", q.title));
+  if (q.chanceExample) body.append(node("div", "Recovery means returning to a life I’d find worthwhile."));
+  if (q.id === "stalled-treatment" && present(values.answer)) body.append(node("b", q.fields[0].label));
   for (const field of activeFields(q, values)) {
     const value = values[field.key];
     if (!present(value)) continue;
     const line = node("div");
-    if (shortLabels[field.key]) line.append(node("b", shortLabels[field.key] + " — "));
+    const label = shortLabels[field.key] ?? (field.options || field.label === heading ? "" : field.label);
+    if (label) line.append(node("b", label + " — "));
     line.append(field.options?.[value] ?? value);
     body.append(line);
   }
@@ -663,12 +701,15 @@ function renderReview() {
     node("p", "Your signature stays in this browser and appears on the signed PDF. You choose who receives a copy. Nothing is sent automatically."));
 }
 
-async function printGuide(confirmed) {
+function prepareGuide(confirmed) {
   const printable = $("#print-guide");
-  const signed = draft.answers[finalQuestion.id];
+  const signed = draft.answers[finalQuestion.id] ?? {};
   const heading = confirmed ? "My care wishes" : "Draft · My care wishes";
   printable.replaceChildren(node("h1", heading), ...guideRows(false));
   if (confirmed) {
+    for (const field of finalQuestion.fields) {
+      if (field.type === "confirmation" && signed[field.key]) printable.append(node("p", field.label));
+    }
     const signature = node("div", "", "signed");
     signature.append(signatureMark(draft), node("span", "Signed " + signed.confirmationDate));
     printable.append(signature);
@@ -679,9 +720,18 @@ async function printGuide(confirmed) {
         printable.append(node("p", "Read by " + contact + "     Signature __________________    Date __________", "ack"));
       }
     }
-    if (present(signed.sharing)) printable.append(node("p", "Share with " + signed.sharing));
   }
+  if (present(signed.sharing)) printable.append(node("p", "Share with " + signed.sharing));
   printable.append(node("p", questionnaire.legalNotice, "hint"));
+  return printable;
+}
+
+window.addEventListener("beforeprint", () => {
+  if (!$("#questionnaire-workspace").hidden && !$("#print-guide").childElementCount) prepareGuide(false);
+});
+
+async function printGuide(confirmed) {
+  const printable = prepareGuide(confirmed);
   try {
     await printable.querySelector("img")?.decode();
     await document.fonts.ready;

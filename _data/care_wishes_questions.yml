@@ -21,7 +21,7 @@ sections:
       type: text
       hint: For example, listening to music with my daughter, even if I need help getting out of bed.
   - id: general-priorities
-    title: When you can’t have everything, what comes first?
+    title: When you can’t have everything, what matters most?
     fields:
     - key: answer
       label: First priority
@@ -43,10 +43,11 @@ sections:
       when:
       - other
     - key: changes
-      label: When would that priority change?
+      label: When would something else come first?
       type: text
   - id: acceptable-outcome
-    title: What would you need to regain for recovery to feel worthwhile?
+    title: What would make life after treatment worthwhile to you?
+    intro: Imagine you still need daily help after you recover. Think about what you could enjoy or do, even with help.
     fields:
     - key: answer
       label: Minimum for recovery
@@ -58,7 +59,8 @@ sections:
         delegate: Let my representative decide.
         unknown: I haven’t decided.
     - key: detail
-      label: What would you need? If you list several things, say whether any one would be enough.
+      label: What would you need to be able to do or experience?
+      hint: For example, recognise a familiar voice or have a conversation. If you list several things, say whether one would be enough.
       type: text
       required: true
       when:
@@ -89,7 +91,9 @@ sections:
 - nav: Treatment decisions
   questions:
   - id: uncertain-recovery
-    title: Would you try a difficult treatment if recovery were uncertain?
+    title: Would you try a difficult treatment if it might help you recover?
+    intro: Think of a treatment like a breathing machine in intensive care. Recovery here means getting back to a life you’d find worthwhile.
+    chanceExample: 40
     fields:
     - key: answer
       label: Treatment trial
@@ -97,7 +101,7 @@ sections:
       required: true
       options:
         small: Yes, even for a small chance of recovery.
-        likely: Only if recovery is more likely than not.
+        likely: Only if my chance of recovery is above 50%.
         custom: Only under specific conditions.
         avoid: I would avoid a difficult trial.
         delegate: Let my representative decide.
@@ -109,21 +113,22 @@ sections:
       when:
       - custom
     - key: progress
-      label: What progress would justify continuing?
+      label: What signs of improvement would make you want to continue?
       type: text
       when:
       - small
       - likely
       - custom
     - key: review
-      label: When to review the trial
+      label: When should we check how treatment is going?
       type: line
       when:
       - small
       - likely
       - custom
     - key: limit
-      label: Firm limits, including any point at which you would want treatment stopped
+      label: What limits would you set on treatment?
+      hint: For example, when would you want treatment stopped if you weren’t improving?
       type: text
   - id: resuscitation
     title: If your heart stops, would you want CPR?
@@ -267,7 +272,8 @@ sections:
         broad: Use their judgement even if my usual priorities change.
         unknown: I haven’t decided.
     - key: limits
-      label: Which instructions should stay firm?
+      label: Which wishes should your representative always follow?
+      hint: Include any outcome you’d want to avoid even if treatment could give you more time.
       type: text
   - id: documents
     title: Do you already have formal care documents?
@@ -318,7 +324,7 @@ sections:
     - key: exceptions
       label: Any other exceptions? Name the wish and when it changes.
       type: text
-    intro: Open any topic to add details. Blank topics give no instructions.
+    intro: Choose any topics you want to explore, or continue to review. Blank topics give no instructions.
 - nav: Review
   questions:
   - id: review-and-sign
@@ -344,6 +350,35 @@ sections:
       label: Who should receive a copy?
       type: line
 topics:
+- id: stalled-treatment
+  title: If treatment isn’t helping yet
+  intro: Imagine it’s time to review treatment. You’re no better or worse, and no one knows whether more time will help.
+  fields:
+  - key: answer
+    label: Which risk worries you more?
+    type: choice
+    options:
+      early: Stopping too soon and missing a chance to recover.
+      late: Continuing too long without getting better.
+      equal: Both worry me equally.
+      unknown: I haven’t decided.
+  - key: detail
+    label: What should your representative do if you’re neither improving nor getting worse?
+    type: text
+- id: daily-help
+  title: Living with long-term help
+  fields:
+  - key: detail
+    label: What kinds of help would you be comfortable relying on every day?
+    hint: Think about help with eating, washing or using the toilet, at home or in a care facility.
+    type: text
+- id: disagreement
+  title: If people disagree about my care
+  fields:
+  - key: detail
+    label: How would you like your representative to handle a disagreement?
+    hint: You might name someone to consult or explain which wish should guide the decision.
+    type: text
 - id: ventilation
   title: Breathing support
   fields:
@@ -448,6 +483,7 @@ topics:
   fields:
   - key: detail
     label: What would you like people to read? This will appear in the PDF.
+    hint: You could leave a few words for your representative to read after a difficult decision.
     type: text
 learningLinks:
   representative:

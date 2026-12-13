@@ -3,6 +3,14 @@
 const questionnaire = JSON.parse(document.getElementById("questionnaire").content.textContent);
 const sections = questionnaire.sections;
 const core = sections.flatMap(section => section.questions);
+for (const question of core) {
+  if (question.fields[0]?.options?.delegate) {
+    question.fields.splice(1, 0, {
+      key: "guidance", type: "text", when: ["delegate"],
+      label: "My guidance for this decision",
+    });
+  }
+}
 const topics = questionnaire.topics;
 const screens = [...core, ...topics];
 const byId = Object.fromEntries(screens.map(q => [q.id, q]));
