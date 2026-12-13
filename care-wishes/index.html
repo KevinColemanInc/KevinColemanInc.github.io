@@ -15,43 +15,82 @@ layout: null
 </head>
 <body>
   <template id="questionnaire">{{ site.data.care_wishes_questions | jsonify | escape }}</template>
+  <a class="skip-link" href="#workspace">Skip to main content</a>
   <header class="site-header">
-    <div class="shell topbar"><a href="../projects/">← Projects</a><span id="save-status" role="status">Draft stays in this browser</span></div>
+    <div class="shell topbar">
+      <a class="brand" href="#welcome" id="home">Care Wishes</a>
+      <span id="save-status" role="status" hidden></span>
+      <a href="#privacy">Privacy</a>
+      <a href="#about">About</a>
+    </div>
   </header>
-  <main id="workspace" class="shell">
-    <header id="welcome" class="intro">
-      <h1>{{ site.data.care_wishes_questions.title | escape }}</h1>
-      <p>{{ site.data.care_wishes_questions.purpose | escape }}</p>
-      <p class="hint">Full paid version</p>
-      <button type="button" id="start">Start questionnaire</button>
-    </header>
-    <header id="compact-header" class="compact-header" hidden>
-      <h1>Care Wishes</h1>
-    </header>
+  <main id="workspace" tabindex="-1" class="shell">
+    <div id="welcome">
+      <div class="intro">
+        <header>
+          <p class="eyebrow">A personal care guide</p>
+          <h1>What matters to you<br> in your care?</h1>
+          <p>If you couldn’t speak for yourself, what would you want the people caring for you to know?</p>
+          <p>Write down your wishes at your own pace. You’ll get a short guide to print or share with someone you trust.</p>
+          <button type="button" id="start">Start my guide</button>
+          <span class="meta">16 steps · Pause at any time</span>
+          <p class="local-note">Saved in this browser. <a href="#privacy">Using a shared device?</a></p>
+        </header>
+        <section class="paper sample" aria-label="Example of a completed guide">
+          <p class="eyebrow">Sample excerpt</p>
+          <h2>My care wishes</h2>
+          <dl>
+            <dt>A good day</dt><dd>Listening to music with my daughter, even if I need help getting out of bed.</dd>
+            <dt>First priority</dt><dd>Being able to interact with people I love</dd>
+            <dt>Who to call</dt><dd>My sister, Alex. She knows what matters most to me.</dd>
+          </dl>
+        </section>
+      </div>
+      <section class="notice"><h2>Before you start</h2>
+        <div>Your answers and signature are saved in this browser. Anyone using this browser profile may be able to read them. <a href="#privacy">How to erase your draft</a>
+        <p>This guide helps you talk about your wishes. It doesn’t appoint someone or create a medical order. <a href="#limits">What the guide covers</a></p></div>
+      </section>
+    </div>
     <div id="questionnaire-workspace" class="workspace-grid" hidden>
       <a id="skip-to-question" class="skip-link" href="#step-title">Skip to the current question</a>
       <aside>
-        <nav aria-label="Questionnaire sections"><ol id="steps"></ol></nav>
-        <nav id="optional-topics" aria-label="Optional planning topics"></nav>
-        <details class="privacy">
-          <summary>Draft privacy</summary>
-          <p>Your answers and signature are saved in this browser on this device. Clearing site data removes the draft. Anyone with access to this browser profile may be able to reopen it.</p>
-          <button type="button" id="erase" class="text-button">Erase saved draft</button>
-        </details>
+        <button type="button" id="menu" class="secondary" aria-expanded="false" aria-controls="outline">All sections</button>
+        <div id="outline">
+          <nav aria-label="Questionnaire sections"><ol id="steps"></ol></nav>
+          <nav id="optional-topics" aria-label="Earlier draft"></nav>
+        </div>
       </aside>
       <section class="panel" aria-labelledby="step-title">
-        <form id="worksheet">
+        <form id="worksheet" novalidate>
           <div id="step-content"></div>
           <div class="actions">
             <button type="button" id="back" class="secondary">Back</button>
-            <button type="button" id="skip" class="secondary" hidden>I prefer to decide later</button>
+            <button type="button" id="skip" class="secondary" hidden>Skip for now</button>
             <button type="submit" id="next">Continue</button>
           </div>
+          <p id="field-status" class="sr-only" role="status"></p>
           <p id="form-status" role="status"></p>
         </form>
       </section>
     </div>
-    <footer>{{ site.data.care_wishes_questions.legalNotice | escape }} <a href="https://med.stanford.edu/advancecareplanning/resources/sicg-mobile.html">Stanford’s serious illness conversation guide</a> <span id="app-version"></span></footer>
+    <footer>
+      <details id="privacy">
+        <summary>Privacy and deleting your draft</summary>
+        <p>Care Wishes saves your answers and signature automatically in this browser on this device. Anyone who uses this browser profile could open them. Use a private device if you can.</p>
+        <p>Clearing site data or erasing your draft removes the saved answers and signatures here. Any PDFs you’ve saved or shared remain separate.</p>
+        <button type="button" id="erase" class="secondary">Erase saved draft</button>
+      </details>
+      <details id="limits">
+        <summary>What this guide can and can’t do</summary>
+        <p>{{ site.data.care_wishes_questions.legalNotice | escape }}</p>
+      </details>
+      <details id="about">
+        <summary>About Care Wishes and further reading</summary>
+        <p>Published by <a href="../about/">{{ site.title | escape }}</a> · Updated 13 December 2026</p>
+        <p>This independent questionnaire starts with daily life, then asks about treatment choices and who you trust. It groups your answers into a guide without scoring them or recommending treatment. Clinical and legal review are still pending.</p>
+        <p>For further reading, see the <a href="{{ site.data.care_wishes_questions.learningLinks.documents.first.url }}">National Institute on Aging’s overview of advance care planning</a> and <a href="https://med.stanford.edu/advancecareplanning/resources/sicg-mobile.html">Stanford’s serious illness conversation guide</a>.</p>
+      </details>
+    </footer>
   </main>
   <article id="print-guide" aria-label="Printable care guide"></article>
 </body>
