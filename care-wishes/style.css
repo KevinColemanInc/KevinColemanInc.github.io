@@ -331,8 +331,29 @@ input, button, textarea, summary, a { scroll-margin-block: .6rem; }
 }
 .branches figcaption { grid-column: 1/-1; text-align: center; font-weight: 650; }
 .branches figcaption::after { content: ""; display: block; height: .8rem; width: 0; margin: auto; border-left: 1px solid var(--green); }
-.branches > div, .contact-path > div { position: relative; border: 1px solid var(--green); border-radius: .5rem; padding: .8em; white-space: pre-wrap; overflow-wrap: anywhere; }
-.branches > div { margin-top: .85rem; }
+.branches > div > div, .contact-path > div { position: relative; border: 1px solid var(--green); border-radius: .5rem; padding: .8em; white-space: pre-wrap; overflow-wrap: anywhere; }
+.branches > div { position: relative; margin-top: .85rem; }
+.branches > div > div:first-child { background: var(--soft); }
+.branches .outcome { margin: .75rem 0 0 1rem; border-color: var(--line); }
+.branches .outcome::before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: calc(-.75rem - 2px);
+  width: .6rem;
+  height: 1.7rem;
+  border-left: 1px solid var(--green);
+  border-bottom: 1px solid var(--green);
+}
+.branches .outcome:not(:last-child)::before { height: calc(100% + .75rem + 3px); border-bottom: none; }
+.branches .outcome:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 1rem;
+  width: .6rem;
+  border-top: 1px solid var(--green);
+}
 .branches > div::before { content: ""; position: absolute; bottom: 100%; height: .85rem; width: calc(50% + .9rem); border-top: 1px solid var(--green); }
 .branches > div:first-of-type::before { left: 50%; border-left: 1px solid var(--green); }
 .branches > div:last-child::before { right: 50%; border-right: 1px solid var(--green); }
@@ -348,9 +369,28 @@ input, button, textarea, summary, a { scroll-margin-block: .6rem; }
 @media screen and (max-width: 520px) {
   .contact-path { grid-template-columns: 1fr; gap: 1.6rem; }
   .contact-path > div:first-child::after { top: 100%; left: 50%; transform: translateX(-50%) rotate(90deg); }
-  .branches { gap: 0 .6rem; font-size: .95rem; }
-  .branches > div { padding: .55em; }
-  .branches > div::before { width: calc(50% + .4rem); }
+  .branches { grid-template-columns: 1fr; padding-left: 1rem; }
+  .branches figcaption { text-align: left; margin-left: -.75rem; }
+  .branches figcaption::after { display: none; }
+  .branches > div:first-of-type::before, .branches > div:last-child::before {
+    left: auto;
+    right: 100%;
+    top: -.85rem;
+    width: .75rem;
+    height: 2.4rem;
+    border: 0;
+    border-left: 1px solid var(--green);
+    border-bottom: 1px solid var(--green);
+  }
+  .branches > div:first-of-type::before { height: calc(100% + .85rem); border-bottom: none; }
+  .branches > div:first-of-type::after {
+    content: "";
+    position: absolute;
+    right: 100%;
+    top: 1.55rem;
+    width: .75rem;
+    border-top: 1px solid var(--green);
+  }
 }
 @media print {
   #print-guide h2 { display: flex; align-items: center; gap: 7pt; font-size: 16pt; margin: 12pt 0 6pt; color: var(--deep); break-after: avoid; }

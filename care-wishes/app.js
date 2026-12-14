@@ -65,15 +65,27 @@ function changeAnswer() {
   updateNavigation();
 }
 
-function cprBranches() {
+function cprBranches(recovery) {
   const figure = node("figure", "", "branches");
   figure.append(node("figcaption", "If your heart stops"));
-  for (const [title, text] of [
-    ["CPR attempted", "Your heart may restart, or you may die despite CPR. Recovery varies."],
-    ["No CPR", "No attempt is made to restart your heart. You can still receive comfort care as you die."],
+  for (const [title, action, outcomes] of [
+    ["CPR attempted", "Rescuers try to restart your heart.", [
+      ["If your heart restarts", recovery],
+      ["If your heart doesn’t restart", "You die despite CPR."],
+    ]],
+    ["No CPR", "No one tries to restart your heart.", [
+      ["Comfort care", "You can still receive care to ease pain and keep you comfortable as you die."],
+    ]],
   ]) {
     const branch = node("div");
-    branch.append(node("strong", title), node("div", text));
+    const choice = node("div");
+    choice.append(node("strong", title), node("div", action));
+    branch.append(choice);
+    for (const [heading, description] of outcomes) {
+      const outcome = node("div", "", "outcome");
+      outcome.append(node("strong", heading), node("div", description));
+      branch.append(outcome);
+    }
     figure.append(branch);
   }
   return figure;
@@ -603,7 +615,7 @@ function render(focus = false) {
   number.id = "step-number";
   content.replaceChildren(number, meter, title);
   if (step.intro) content.append(node("p", step.intro, "step-description"));
-  if (step.id === "resuscitation") content.append(cprBranches());
+  if (step.id === "resuscitation") content.append(cprBranches(step.recovery));
   if (step.chanceExample) content.append(chanceExample(step.chanceExample));
   if (step.id === "topics") {
     for (const topic of topics) {
@@ -665,7 +677,8 @@ const shortLabels = {
   dateOfBirth: "Born", phone: "Contact", changes: "Priority changes", finalDays: "Final days", change: "Final days", review: "Review",
   progress: "Progress to look for", move: "Reasons to move", limits: "Firm instructions", limit: "Firm limits",
   alternate: "Backup", notify: "Call promptly", recipients: "May receive information",
-  benefit: "Extra costs", assets: "Resources", jurisdiction: "Location",
+  benefit: "What I’d pay for or skip", assets: "Funds and assets", home: "Selling my home",
+  estate: "Care and inheritance", consultation: "Before a major expense", jurisdiction: "Location",
 };
 
 function summaryRow(q, edit) {

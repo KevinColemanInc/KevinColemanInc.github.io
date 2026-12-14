@@ -160,9 +160,11 @@ sections:
     intro: |-
       CPR uses firm pushes on your chest to keep blood flowing while rescuers try to restart your heart. Those pushes can break ribs.
 
-      Even if your heart starts beating again, you may need intensive care. Some people return to their usual activities. Others have lasting brain injury from too little oxygen while their heart was stopped and need help with daily life.
-
       Your answer records a preference. It doesn’t create a medical order.
+    recovery: >-
+      You may need intensive care. Some people return to their usual activities.
+      Others have lasting brain injury from too little oxygen while their heart was stopped
+      and need help with daily life.
   - id: memory-loss
     title: Imagine you enjoy daily life with advanced memory loss. What if you develop a new illness?
     fields:
@@ -434,30 +436,64 @@ topics:
     type: text
 - id: spending-limits
   title: Paying for care
+  intro: |-
+    If insurance or public funding doesn’t cover the full cost, how much of your own money would you want to spend on treatment or care?
+
+    Your answers appear in the guide you share. Leave out account numbers and passwords. This guide doesn’t give anyone permission to spend your money or sell your home.
   fields:
   - key: answer
-    label: Extra spending
+    label: How should people decide about extra spending?
     type: choice
     required: true
     options:
-      none: No discretionary spending
+      none: Avoid optional extra spending.
       delegate: Leave this to my authorised financial representative.
-      limits: Use my specified limits.
+      limits: Stay within the limits I set below.
+      flexible: I’m willing to use my available funds for care without setting a fixed limit.
+      unknown: I’m unsure and want to discuss costs first.
   - key: detail
-    label: Caps, currency, time period and any approval requirements
+    label: How much would you spend, and over what period?
     type: text
+    hint: >-
+      For example, “Up to £500 a month for home care for three months, then review it”
+      or “Up to US$5,000 in total for treatment.” Include the currency and who should approve any exceptions.
     required: true
     when:
     - limits
   - key: benefit
-    label: What would you pay extra for?
+    label: What would you pay extra for, and what would you skip?
     type: text
+    hint: >-
+      For example, “I’d pay for overnight help so my partner can sleep, but I’d skip a private room.”
     when:
     - delegate
     - limits
-  - key: assets
-    label: Permitted funds and assets to protect
+    - flexible
+    - unknown
+  - key: home
+    label: Would you want your home sold to pay for treatment or care?
     type: text
+    hint: >-
+      For example, “Keep the house while my partner lives there” or
+      “Consider selling only if I can’t return home and my savings won’t cover care.”
+  - key: assets
+    label: Which funds could people use, and what would you want to protect?
+    type: text
+    hint: >-
+      For example, “Use my savings before considering a loan. Keep enough for six months of household bills.”
+      Consider anyone who depends on you.
+  - key: estate
+    label: How would you balance paying for care with leaving an inheritance?
+    type: text
+    hint: >-
+      For example, “My comfort comes first, even if little is left” or
+      “If two options meet my needs, choose the one that preserves more for my children.”
+  - key: consultation
+    label: Who should people consult before a major expense?
+    type: text
+    hint: >-
+      For example, “Ask my insurer what’s covered, get a written estimate and speak with my financial representative.”
+      You can also say where to find your policy or financial documents.
 - id: other-authorities
   title: Other decision-makers
   fields:
