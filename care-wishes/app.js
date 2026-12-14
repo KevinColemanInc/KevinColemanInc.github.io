@@ -65,6 +65,34 @@ function changeAnswer() {
   updateNavigation();
 }
 
+function cprBranches() {
+  const figure = node("figure", "", "branches");
+  figure.append(node("figcaption", "If your heart stops"));
+  for (const [title, text] of [
+    ["CPR attempted", "Your heart may restart, or you may die despite CPR. Recovery varies."],
+    ["No CPR", "No attempt is made to restart your heart. You can still receive comfort care as you die."],
+  ]) {
+    const branch = node("div");
+    branch.append(node("strong", title), node("div", text));
+    figure.append(branch);
+  }
+  return figure;
+}
+
+function contactPath(values, printing = false) {
+  const path = node("div", "", "contact-path");
+  const named = ["preferred", "appointed"].includes(values.answer);
+  const first = node("div");
+  first.append(node("strong", "Primary contact"), node("div", named
+    ? [values.name, values.phone].filter(present).join("\n") || (printing ? "Incomplete" : "Name and contact details")
+    : "No primary contact named"));
+  const backup = node("div");
+  backup.append(node("strong", "Backup contact"), node("div", present(values.alternate)
+    ? values.alternate : printing ? "None listed" : "If the first person is unavailable"));
+  path.append(first, backup);
+  return path;
+}
+
 function renderField(field, values, prefix) {
   const { key, type, label } = field;
   const id = prefix + "-" + key;
@@ -91,6 +119,10 @@ function renderField(field, values, prefix) {
   if (field.options) {
     const group = node("fieldset");
     group.append(node("legend", caption));
+    if (prefix === "representative") {
+      group.append(contactPath(values));
+      group.addEventListener("change", () => group.querySelector(".contact-path").replaceWith(contactPath(values)));
+    }
     for (const [key, text] of Object.entries(field.options)) {
       const control = node("input");
       control.id = id + "-" + key;
@@ -111,6 +143,11 @@ function renderField(field, values, prefix) {
       });
       const choice = node("label", "", "choice-option");
       choice.append(control, node("span", text));
+      if (prefix === "alertness-balance" && ["awake", "mild", "relief"].includes(key)) {
+        choice.classList.add("spectrum");
+        const copy = choice.lastChild;
+        copy.prepend(node("strong", { awake: "Stay alert", mild: "Accept mild discomfort", relief: "Prioritise relief" }[key]));
+      }
       group.append(choice);
     }
     return markField(group);
@@ -158,6 +195,7 @@ function renderField(field, values, prefix) {
   }
   control.addEventListener("input", () => {
     values[key] = confirmation ? control.checked : control.value;
+    if (prefix === "representative") wrapper.parentElement.querySelector(".contact-path").replaceWith(contactPath(values));
     changeAnswer();
   });
   return markField(wrapper);
@@ -565,6 +603,7 @@ function render(focus = false) {
   number.id = "step-number";
   content.replaceChildren(number, meter, title);
   if (step.intro) content.append(node("p", step.intro, "step-description"));
+  if (step.id === "resuscitation") content.append(cprBranches());
   if (step.chanceExample) content.append(chanceExample(step.chanceExample));
   if (step.id === "topics") {
     for (const topic of topics) {
@@ -578,6 +617,15 @@ function render(focus = false) {
     if (hasAnswers(trial, draft.answers[trial.id])) content.append(summaryRow(trial, false));
   }
   if (review) renderReview();
+  for (const resource of questionnaire.learningLinks[step.id] ?? []) {
+    const note = node("aside", "", "reading-note");
+    const link = node("a", "Read more — " + resource.title);
+    link.href = resource.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    note.append(node("p", resource.summary), link);
+    content.append(note);
+  }
   const fields = node("div", "", "fields");
   fields.append(...activeFields(step, values).map(field => renderField(field, values, step.id)));
   if (review) {
@@ -594,18 +642,6 @@ function render(focus = false) {
     changeAnswer();
     goTo("topics");
   }, "text-button"));
-  const resources = questionnaire.learningLinks[step.id] ?? [];
-  if (resources.length) {
-    const reading = node("details", "", "question-note");
-    reading.append(node("summary", "Learn more"));
-    for (const resource of resources) {
-      const link = node("a", resource.title);
-      link.href = resource.url;
-      link.target = "_blank";
-      reading.append(link);
-    }
-    content.append(reading);
-  }
   $("#back").hidden = index === 0;
   $("#skip").hidden = draft.returnToReview || review || optional || step.id === "topics" || !step.fields.some(f => f.required);
   $("#next").textContent = review ? "Confirm and save PDF" : draft.returnToReview ? "Return to review" : optional ? "Return to topics" : "Continue";
@@ -645,7 +681,11 @@ function summaryRow(q, edit) {
     const value = values[field.key];
     if (!present(value)) continue;
     const line = node("div");
+    if (["exceptions", "limits", "limit", "changes", "change", "finalDays"].includes(field.key)
+        || (field.key === "detail" && q.id === "resuscitation")) line.className = "exception";
     const label = shortLabels[field.key] ?? (field.options || field.label === heading ? "" : field.label);
+    if (q.id === "uncertain-recovery" && ["small", "likely", "custom"].includes(values.answer)
+        && ["answer", "progress", "review", "limit"].includes(field.key)) line.classList.add("trial-point");
     if (label) line.append(node("b", label + " — "));
     line.append(field.options?.[value] ?? value);
     body.append(line);
@@ -701,11 +741,50 @@ function renderReview() {
     node("p", "Your signature stays in this browser and appears on the signed PDF. You choose who receives a copy. Nothing is sent automatically."));
 }
 
+function printSection(title, symbol) {
+  const heading = node("h2", title);
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS(svg.namespaceURI, "path");
+  path.setAttribute("d", {
+    person: "M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 8 0 0 1 16 0",
+    pulse: "M1 12h6l3-9 4 18 3-9h6",
+    notes: "M5 2h14v20H5zM9 7h6M9 12h6M9 17h3",
+  }[symbol]);
+  svg.append(path);
+  heading.prepend(svg);
+  return heading;
+}
+
+function printAnswers() {
+  const answers = draft.answers;
+  const rep = answers.representative ?? {};
+  const contacts = contactPath(rep, true);
+  const status = node("div", byId.representative.fields[0].options[rep.answer] ?? "Incomplete");
+  status.prepend(node("b", "Appointment status — "));
+  if (incomplete(byId.representative) && rep.answer) status.append(" (incomplete)");
+  const first = ["patient", "representative", "discretion", "resuscitation", "uncertain-recovery", "topics"];
+  const remaining = order.filter(id => !first.includes(id) &&
+    (hasAnswers(byId[id], answers[id]) || incomplete(byId[id])));
+  const rows = [summaryRow(byId.patient, false), printSection("Who should speak for me", "person"),
+    contacts, status, summaryRow(byId.discretion, false), printSection("My treatment preferences", "pulse"),
+    node("div", "These are my wishes. This guide is not a medical order.", "hint"),
+    summaryRow(byId.resuscitation, false), summaryRow(byId["uncertain-recovery"], false)];
+  if (hasAnswers(byId.topics, answers.topics)) rows.push(summaryRow(byId.topics, false));
+  if (remaining.length) {
+    const details = printSection("My priorities and further instructions", "notes");
+    details.className = "further";
+    rows.push(details, ...remaining.map(id => summaryRow(byId[id], false)));
+  }
+  return rows;
+}
+
 function prepareGuide(confirmed) {
   const printable = $("#print-guide");
   const signed = draft.answers[finalQuestion.id] ?? {};
   const heading = confirmed ? "My care wishes" : "Draft · My care wishes";
-  printable.replaceChildren(node("h1", heading), ...guideRows(false));
+  printable.replaceChildren(node("h1", heading), ...printAnswers());
   if (confirmed) {
     for (const field of finalQuestion.fields) {
       if (field.type === "confirmation" && signed[field.key]) printable.append(node("p", field.label));

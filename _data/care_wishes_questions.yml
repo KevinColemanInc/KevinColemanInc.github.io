@@ -73,7 +73,7 @@ sections:
       type: choice
       required: true
       options:
-        time: More time, even if treatment is difficult
+        time: More time, even if treatment means pain or long hospital stays
         low: More time, but only with little discomfort or disruption
         relief: Relief of symptoms only
         other: A specific benefit or event
@@ -91,8 +91,13 @@ sections:
 - nav: Treatment decisions
   questions:
   - id: uncertain-recovery
-    title: Would you try a difficult treatment if it might help you recover?
-    intro: Think of a treatment like a breathing machine in intensive care. Recovery here means getting back to a life you’d find worthwhile.
+    title: Would you try treatment for a chance to recover, even if it meant pain or weeks in the hospital?
+    intro: |-
+      Imagine you’re seriously ill. A breathing machine could give your body time to heal. The tube in your throat can be uncomfortable, and you can’t talk while it’s in place. Medicine can help ease the discomfort.
+
+      You might get back to your usual life, need lasting help with daily tasks, or die despite treatment. In some situations, such as a severe brain injury, you might never wake up.
+
+      Here, recovery means getting back to a life you’d find worthwhile.
     chanceExample: 40
     fields:
     - key: answer
@@ -103,24 +108,27 @@ sections:
         small: Yes, even for a small chance of recovery.
         likely: Only if my chance of recovery is above 50%.
         custom: Only under specific conditions.
-        avoid: I would avoid a difficult trial.
+        avoid: I would avoid treatment like this.
         delegate: Let my representative decide.
         unknown: I haven’t decided.
     - key: detail
-      label: Conditions for starting
+      label: What would make you willing to try treatment?
+      hint: For example, “I could accept weeks of discomfort if I had a good chance of living at home again.”
       type: text
       required: true
       when:
       - custom
     - key: progress
       label: What signs of improvement would make you want to continue?
+      hint: Examples include waking up, recognizing people or needing less help to breathe.
       type: text
       when:
       - small
       - likely
       - custom
     - key: review
-      label: When should we check how treatment is going?
+      label: When should your care team and representative review whether treatment is helping?
+      hint: You don’t need to pick a date. You could say “when my doctors expect to see improvement” or “if my condition gets worse.”
       type: line
       when:
       - small
@@ -128,7 +136,7 @@ sections:
       - custom
     - key: limit
       label: What limits would you set on treatment?
-      hint: For example, when would you want treatment stopped if you weren’t improving?
+      hint: For example, “I’d want my team to stop the breathing machine if they were confident I’d never wake up.”
       type: text
   - id: resuscitation
     title: If your heart stops, would you want CPR?
@@ -149,9 +157,12 @@ sections:
       required: true
       when:
       - conditional
-    intro: >-
-      CPR is an attempt to restart your heart. This answer records a preference and does not create a
-      medical order.
+    intro: |-
+      CPR uses firm pushes on your chest to keep blood flowing while rescuers try to restart your heart. Those pushes can break ribs.
+
+      Even if your heart starts beating again, you may need intensive care. Some people return to their usual activities. Others have lasting brain injury from too little oxygen while their heart was stopped and need help with daily life.
+
+      Your answer records a preference. It doesn’t create a medical order.
   - id: memory-loss
     title: Imagine you enjoy daily life with advanced memory loss. What if you develop a new illness?
     fields:
@@ -487,43 +498,61 @@ topics:
     type: text
 learningLinks:
   representative:
-  - title: Choosing a healthcare representative
-    url: https://www.nia.nih.gov/health/advance-care-planning/choosing-health-care-proxy
+  - summary: Choose someone who can explain your wishes even if others disagree. Ask them how they’d handle a choice they wouldn’t make for themselves.
+    title: Mayo Clinic on choosing someone to speak for you
+    url: https://www.mayoclinic.org/healthy-lifestyle/consumer-health/in-depth/living-wills/art-20046303
   documents:
-  - title: Advance care planning and advance directives
-    url: >-
-      https://www.nia.nih.gov/health/advance-care-planning/advance-care-planning-advance-directives-health-care
+  - summary: A living will describes treatments you want or would decline. A healthcare power of attorney names someone to decide for you. Check which documents you have and where your representative can find the latest copies.
+    title: MedlinePlus on types of advance directives
+    url: https://medlineplus.gov/advancedirectives.html
   memory-loss:
-  - title: Making decisions for someone near the end of life
-    url: https://www.nia.nih.gov/health/end-life/making-decisions-someone-end-life
+  - summary: You can describe what you’d want while you can still explain it. Imagine you still enjoy familiar songs and visits. Would getting back to those moments make treatment for a new illness worthwhile?
+    title: NHS guidance on planning ahead with dementia
+    url: https://www.nhs.uk/conditions/dementia/living-with-dementia/palliative-care/
   prolonged-unresponsiveness:
-  - title: Clinical guidance on disorders of consciousness
+  - summary: Signs of awareness can be hard to detect. Specialists recommend repeated assessments. What would you want your representative to ask about changes over time before deciding whether to continue treatment?
+    title: Neurology guidelines on assessing awareness
     url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6139814/
   uncertain-recovery:
-  - title: American Thoracic Society guidance on time-limited trials
+  - summary: You can agree to try treatment for a set time. Decide with the team what improvement would look like and when to check. At that point you can continue, allow more time or focus on comfort.
+    title: American Thoracic Society guidance on treatment trials
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10848901/
+  stalled-treatment:
+  - summary: A review gives your team a chance to reconsider the plan. Ask what another few days might reveal and what you’d have to go through while waiting.
+    title: American Thoracic Society guidance on reviewing a trial
     url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10848901/
   resuscitation:
-  - title: Preparing a living will
-    url: https://www.nia.nih.gov/health/preparing-living-will
+  - summary: Your chances of leaving the hospital after CPR depend in part on your health. Ask your clinician what recovery might look like for you and whether your wishes would change if you became seriously ill.
+    title: NHS guidance on CPR outcomes and risks
+    url: https://www.nhs.uk/tests-and-treatments/end-of-life-care/planning-ahead/advance-decision-to-refuse-treatment/
   ventilation:
-  - title: Treatment decisions in advance care planning
-    url: https://www.nia.nih.gov/health/preparing-living-will
+  - summary: A breathing machine can help through a mask or a tube. With a tube through your mouth, you can’t speak and may need medicine that makes you sleepy. Would your answer change if you needed support for weeks?
+    title: NIH on what to expect on a ventilator
+    url: https://www.nhlbi.nih.gov/health/ventilator/what-to-expect
   artificial-nutrition:
-  - title: Medical treatment preferences
-    url: https://www.nia.nih.gov/health/preparing-living-will
+  - summary: A feeding tube can deliver nutrition and fluids to your stomach. Think about whether you’d accept it while recovering and how you’d feel if you were unlikely to eat on your own again.
+    title: Mayo Clinic on including tube feeding in a living will
+    url: https://www.mayoclinic.org/healthy-lifestyle/consumer-health/in-depth/living-wills/art-20046303
   alertness-balance:
-  - title: Providing care and comfort at the end of life
-    url: https://www.nia.nih.gov/health/end-life/providing-care-and-comfort-end-life
+  - summary: Some pain medicines, such as morphine, can make you sleepy. If there are times you especially want to be awake, like a family visit, tell your care team so you can discuss options.
+    title: NHS guidance on morphine and its side effects
+    url: https://www.nhs.uk/medicines/morphine/
   place-and-support:
-  - title: Palliative care and hospice
-    url: https://www.nia.nih.gov/health/hospice-and-palliative-care/what-are-palliative-care-and-hospice-care
-  - title: Different care settings
-    url: https://www.nia.nih.gov/health/different-care-settings-end-life
+  - summary: Palliative care helps with symptoms and can go alongside treatment for an illness. Ask which services are available at home and in a hospital near you.
+    title: National Cancer Institute on where to get palliative care
+    url: https://www.cancer.gov/about-cancer/advanced-cancer/care-choices/palliative-care-fact-sheet
+  - summary: Under U.S. Medicare, continuous hospice care at home is generally for short periods of crisis. If home is your first choice, who could help overnight or give a caregiver a break?
+    title: Medicare on home hospice and respite care
+    url: https://www.medicare.gov/care-compare/resources/hospice/levels-of-care/
   information:
-  - title: Serious illness conversation guide
+  - summary: You can choose how much detail you hear and who joins the conversation. For example, “Tell me the big picture first and ask before giving me a time estimate.”
+    title: Stanford Medicine’s questions for a serious illness conversation
     url: https://med.stanford.edu/advancecareplanning/resources/sicg-mobile.html
+  research:
+  - summary: Joining a study is voluntary. Each study has its own risks and possible benefits. What would you want to know about extra visits, tests or discomfort before agreeing?
+    title: NIH on what to ask before joining a study
+    url: https://www.cc.nih.gov/recruit/faq-about-clinical-studies
   special-arrangements:
-  - title: Understanding clinical studies
-    url: https://www.clinicaltrials.gov/study-basics/learn-about-studies
-  - title: Informed consent for research
-    url: https://clinical.nih.gov/informed-consent
+  - summary: In the U.S., you can register as an organ donor through your state. Tell your family what you decided and note here where you registered.
+    title: OrganDonor.gov on registering in the U.S.
+    url: https://www.organdonor.gov/sign-up
