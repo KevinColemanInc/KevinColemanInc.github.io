@@ -405,3 +405,13 @@ input, button, textarea, summary, a { scroll-margin-block: .6rem; }
   .trial-point::before { content: ""; position: absolute; left: -4pt; top: 5pt; width: 5pt; height: 5pt; border: 1pt solid var(--green); border-radius: 50%; background: white; }
   .trial-point.exception { font-weight: bold; }
 }
+
+.topic-reference {
+  margin-block: 1.25rem;
+  background: var(--soft);
+  padding: .85rem 1rem;
+  overflow-wrap: anywhere;
+}
+.topic-reference summary { color: var(--deep); font-weight: 600; }
+.topic-reference strong { display: block; margin-top: 1rem; }
+.topic-reference p { margin: .2rem 0; white-space: pre-wrap; }

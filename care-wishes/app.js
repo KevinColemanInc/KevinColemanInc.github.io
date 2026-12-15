@@ -73,9 +73,7 @@ function cprBranches(recovery) {
       ["If your heart restarts", recovery],
       ["If your heart doesn’t restart", "You die despite CPR."],
     ]],
-    ["No CPR", "No one tries to restart your heart.", [
-      ["Comfort care", "You can still receive care to ease pain and keep you comfortable as you die."],
-    ]],
+    ["No CPR", "No one tries to restart your heart.", []],
   ]) {
     const branch = node("div");
     const choice = node("div");
@@ -99,8 +97,9 @@ function contactPath(values, printing = false) {
     ? [values.name, values.phone].filter(present).join("\n") || (printing ? "Incomplete" : "Name and contact details")
     : "No primary contact named"));
   const backup = node("div");
-  backup.append(node("strong", "Backup contact"), node("div", present(values.alternate)
-    ? values.alternate : printing ? "None listed" : "If the first person is unavailable"));
+  const backupDetails = [values.alternate, values.alternatePhone].filter(present).join("\n");
+  backup.append(node("strong", "Backup contact"), node("div",
+    backupDetails || (printing ? "None listed" : "If the first person is unavailable")));
   path.append(first, backup);
   return path;
 }
@@ -624,11 +623,8 @@ function render(focus = false) {
       content.append(link);
     }
   }
-  if (optional && ["stalled-treatment", "ventilation", "artificial-nutrition", "prolonged-unresponsiveness", "recurring-treatment"].includes(step.id)) {
-    const trial = byId["uncertain-recovery"];
-    if (hasAnswers(trial, draft.answers[trial.id])) content.append(summaryRow(trial, false));
-  }
   if (review) renderReview();
+  const reading = document.createDocumentFragment();
   for (const resource of questionnaire.learningLinks[step.id] ?? []) {
     const note = node("aside", "", "reading-note");
     const link = node("a", "Read more — " + resource.title);
@@ -636,8 +632,9 @@ function render(focus = false) {
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     note.append(node("p", resource.summary), link);
-    content.append(note);
+    reading.append(note);
   }
+  if (!optional) content.append(reading);
   const fields = node("div", "", "fields");
   fields.append(...activeFields(step, values).map(field => renderField(field, values, step.id)));
   if (review) {
@@ -648,6 +645,23 @@ function render(focus = false) {
     }
   }
   content.append(fields);
+  if (optional && ["stalled-treatment", "ventilation", "artificial-nutrition", "prolonged-unresponsiveness", "recurring-treatment"].includes(step.id)) {
+    const trial = byId["uncertain-recovery"];
+    const previous = draft.answers[trial.id];
+    if (hasAnswers(trial, previous)) {
+      const reference = node("details", "", "topic-reference");
+      reference.append(node("summary", "Your earlier answers about trying treatment"));
+      for (const field of activeFields(trial, previous)) {
+        const value = previous[field.key];
+        if (!present(value)) continue;
+        const label = field.key === "answer" ? "Trying treatment for a chance to recover"
+          : shortLabels[field.key] ?? field.label;
+        reference.append(node("strong", label), node("p", field.options?.[value] ?? value));
+      }
+      content.append(reference);
+    }
+  }
+  if (optional) content.append(reading);
   if (optional) content.append(button("Clear this topic", () => {
     if (!confirm("Remove your answers for this topic?")) return;
     delete draft.answers[step.id];
@@ -669,17 +683,81 @@ const order = ["patient", "representative", "resuscitation", "discretion", "docu
   "memory-loss", "alertness-balance", "place-and-support", "valued-abilities", "information",
   ...topics.map(topic => topic.id)];
 const headings = {
-  patient: "Prepared for", "valued-abilities": "A good day", topics: "Exceptions",
-  representative: "Who to call", "acceptable-outcome": "Recovery", "place-and-support": "Place of care",
+  patient: "My details", "valued-abilities": "A good day", topics: "Exceptions",
+  documents: "Formal care documents", discretion: "My representative’s discretion",
+  "lasting-change": "If my health won’t improve", "acceptable-outcome": "What makes recovery worthwhile",
+  "memory-loss": "Advanced memory loss",
+  "stalled-treatment": "If treatment stalls",
+  ventilation: "Ventilator use for short or longer support",
+  "prolonged-unresponsiveness": "Life support during prolonged unconsciousness",
+  "independence-safety": "Activities worth the risk of injury",
+  representative: "Who to call", "place-and-support": "Place of care",
 };
 const shortLabels = {
   guidance: "Guidance for my representative",
   dateOfBirth: "Born", phone: "Contact", changes: "Priority changes", finalDays: "Final days", change: "Final days", review: "Review",
   progress: "Progress to look for", move: "Reasons to move", limits: "Firm instructions", limit: "Firm limits",
-  alternate: "Backup", notify: "Call promptly", recipients: "May receive information",
+  alternate: "Backup", alternatePhone: "Backup contact details",
+  notify: "Call promptly", recipients: "May receive information",
   benefit: "What I’d pay for or skip", assets: "Funds and assets", home: "Selling my home",
   estate: "Care and inheritance", consultation: "Before a major expense", jurisdiction: "Location",
 };
+
+// Keep free text verbatim. Only known choices can safely be turned into sentences.
+const guideStatements = {
+  "general-priorities": {
+    time: "My first priority is to live as long as possible.",
+    comfort: "My first priority is relief from pain or distress.",
+    connection: "What matters most to me is interacting with people I love.",
+    independence: "What matters most to me is making my own daily choices.",
+    place: "What matters most to me is staying somewhere familiar.",
+  },
+  "lasting-change": {
+    time: "I want more time, even if treatment means pain or long hospital stays.",
+    low: "I want more time only if treatment causes little discomfort or disruption.",
+    relief: "I want treatment only to relieve symptoms.",
+    other: "I would consider treatment for a specific benefit or event.",
+  },
+  "uncertain-recovery": {
+    small: "I would try treatment even for a small chance of recovery.",
+    likely: "I would try treatment only if my chance of recovery were above 50%.",
+    custom: "I would try treatment only under specific conditions.",
+    avoid: "I would avoid this kind of treatment.",
+  },
+  "place-and-support": {
+    home: "I prefer care at home.",
+    facility: "I prefer care in a familiar care facility.",
+    hospice: "I prefer care in a hospice.",
+    hospital: "I prefer care in hospital.",
+    open: "I have no fixed preference.",
+  },
+  documents: {
+    existing: "I have formal care documents.",
+    none: "I don’t know of any formal care documents.",
+  },
+  "stalled-treatment": {
+    early: "I’m more worried about stopping too soon and missing a chance to recover.",
+    late: "I’m more worried about continuing too long without getting better.",
+    equal: "Stopping too soon and continuing too long worry me equally.",
+  },
+  discretion: { broad: "My representative may use their judgement even if my usual priorities change." },
+};
+
+const detailLabels = {
+  "acceptable-outcome": "Abilities or experiences I need",
+  "lasting-change": "Benefit and discomfort I’d accept",
+  "uncertain-recovery": "Conditions for trying treatment",
+  resuscitation: "When to attempt or decline CPR",
+  information: "Tell first",
+  "stalled-treatment": "Instructions for my representative",
+  "spending-limits": "Amount and time period",
+};
+
+function guideLabel(q, field) {
+  if (field.options || ["example", "exceptions"].includes(field.key)) return "";
+  if (field.key === "detail") return detailLabels[q.id] ?? "";
+  return shortLabels[field.key] ?? field.label;
+}
 
 function summaryRow(q, edit) {
   const values = draft.answers[q.id] ?? {};
@@ -687,20 +765,30 @@ function summaryRow(q, edit) {
   const heading = headings[q.id] ?? (topics.includes(q) ? q.title : q.fields[0].label);
   row.append(node("strong", heading));
   const body = node("div");
-  if (q.fields[0].options && !topics.includes(q) && present(values.answer)) body.append(node("b", q.title));
-  if (q.chanceExample) body.append(node("div", "Recovery means returning to a life I’d find worthwhile."));
-  if (q.id === "stalled-treatment" && present(values.answer)) body.append(node("b", q.fields[0].label));
+  if (q.id === "memory-loss" && present(values.answer)) {
+    body.append(node("div", "This applies if I develop a new illness while I still enjoy daily life with advanced memory loss."));
+  }
+  if (q.id === "stalled-treatment") {
+    body.append(node("div", "This applies when I’m no better or worse and it’s unclear whether more time will help."));
+  }
+  if (q.id === "uncertain-recovery" && present(values.answer)) {
+    body.append(node("div", "This applies to treatment that could mean pain or weeks in hospital for a chance to return to a life I’d find worthwhile."));
+  }
   for (const field of activeFields(q, values)) {
     const value = values[field.key];
     if (!present(value)) continue;
+    // The supplied detail stands on its own under the row heading.
+    if (field.key === "answer" && present(values.detail) &&
+        ((q.id === "documents" && value === "existing") ||
+         (q.id === "general-priorities" && value === "other"))) continue;
     const line = node("div");
     if (["exceptions", "limits", "limit", "changes", "change", "finalDays"].includes(field.key)
         || (field.key === "detail" && q.id === "resuscitation")) line.className = "exception";
-    const label = shortLabels[field.key] ?? (field.options || field.label === heading ? "" : field.label);
+    const label = guideLabel(q, field);
     if (q.id === "uncertain-recovery" && ["small", "likely", "custom"].includes(values.answer)
         && ["answer", "progress", "review", "limit"].includes(field.key)) line.classList.add("trial-point");
     if (label) line.append(node("b", label + " — "));
-    line.append(field.options?.[value] ?? value);
+    line.append(field.options ? guideStatements[q.id]?.[value] ?? field.options[value] ?? value : value);
     body.append(line);
   }
   if (issuesFor(q, values).length) body.append(node("em", "Incomplete"));

@@ -230,7 +230,7 @@ sections:
 - nav: People and records
   questions:
   - id: patient
-    title: Who is this guide for?
+    title: Whose care wishes are these?
     fields:
     - key: fullName
       label: Full name
@@ -270,7 +270,10 @@ sections:
       - appointed
       - preferred
     - key: alternate
-      label: Backup contact and how to reach them
+      label: Backup contact name
+      type: line
+    - key: alternatePhone
+      label: Backup phone or other contact
       type: line
   - id: discretion
     title: How much flexibility should your representative have?
